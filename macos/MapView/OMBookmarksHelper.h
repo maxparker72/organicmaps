@@ -106,6 +106,27 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)setTracks:(NSArray<NSNumber *> *)trackIds color:(OMBookmarkColor)color
     NS_SWIFT_NAME(setTracks(_:color:));
 
+// Exact stored colors, so an undo restores them as they were (presets stay presets).
+// A bookmark's value packs kml::ColorData: the preset in the high 32 bits, RGBA in the low 32.
+// A track's value is its first layer's RGBA. Ids that no longer exist are skipped.
++ (NSDictionary<NSNumber *, NSNumber *> *)colorsForBookmarks:(NSArray<NSNumber *> *)bookmarkIds;
++ (NSDictionary<NSNumber *, NSNumber *> *)colorsForTracks:(NSArray<NSNumber *> *)trackIds;
++ (void)restoreBookmarkColors:(NSDictionary<NSNumber *, NSNumber *> *)colors;
++ (void)restoreTrackColors:(NSDictionary<NSNumber *, NSNumber *> *)colors;
+
+// Saves the editor's fields in one edit session. OMBookmarkColorNone keeps the stored color untouched;
+// a palette color is written the same way as the bulk Set Color.
++ (void)updateBookmark:(MWMMarkID)bookmarkId
+                  list:(MWMMarkGroupID)groupId
+                 title:(NSString *)title
+           description:(NSString *)description
+                 color:(OMBookmarkColor)color NS_SWIFT_NAME(updateBookmark(_:list:title:description:color:));
++ (void)updateTrack:(MWMTrackID)trackId
+               list:(MWMMarkGroupID)groupId
+              title:(NSString *)title
+        description:(NSString *)description
+              color:(OMBookmarkColor)color NS_SWIFT_NAME(updateTrack(_:list:title:description:color:));
+
 // Inverse of `loadBookmarkFile:` — given a file path the engine has loaded,
 // return the category id it landed in. Returns 0 if the path isn't mapped
 // (file never loaded, or loaded then deleted). Used by ImportCoordinator

@@ -154,8 +154,8 @@ struct EntityEditView: View {
   private func save() {
     // Commit any half-typed tag so the user doesn't lose what's in the field.
     commitNewTag()
-    // Keep the exact stored color unless the user picked another swatch.
-    let savedColor = (color == loadedSwatch ? storedColor : nil) ?? color.nsColor
+    // Write a color only if the user picked another swatch; otherwise the stored one stays exactly.
+    let savedColor: BookmarkColor? = color == loadedSwatch ? nil : color
     if info.isTrack {
       EntityEditor.saveTrack(info.trackId, group: listId, title: name, color: savedColor, description: details)
       OMBookmarksHelper.setTags(tags, forTrack: info.trackId)

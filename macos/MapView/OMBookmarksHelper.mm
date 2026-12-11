@@ -471,6 +471,7 @@ kml::PredefinedColor KmlColorFromBookmarkColor(OMBookmarkColor bookmarkColor)
   case OMBookmarkColorBlueGray: return kml::PredefinedColor::BlueGray;
   case OMBookmarkColorCount: return kml::PredefinedColor::Count;
   }
+  return kml::PredefinedColor::None;
 }
 }  // namespace
 
@@ -563,6 +564,102 @@ kml::PredefinedColor KmlColorFromBookmarkColor(OMBookmarkColor bookmarkColor)
     if (Track * track = session.GetTrackForEdit(static_cast<kml::TrackId>(identifier.unsignedLongLongValue)))
       track->SetColor(dpColor);
   }
+}
+
++ (NSDictionary<NSNumber *, NSNumber *> *)colorsForBookmarks:(NSArray<NSNumber *> *)bookmarkIds
+{
+  auto const & bm = GetFramework().GetBookmarkManager();
+  NSMutableDictionary<NSNumber *, NSNumber *> * result = [NSMutableDictionary dictionary];
+  for (NSNumber * identifier in bookmarkIds)
+  {
+    if (Bookmark const * bookmark = bm.GetBookmark(static_cast<kml::MarkId>(identifier.unsignedLongLongValue)))
+    {
+      auto const & color = bookmark->GetData().m_color;
+      uint64_t const packed = (static_cast<uint64_t>(color.m_predefinedColor) << 32) | color.m_rgba;
+      result[identifier] = @(packed);
+    }
+  }
+  return result;
+}
+
++ (NSDictionary<NSNumber *, NSNumber *> *)colorsForTracks:(NSArray<NSNumber *> *)trackIds
+{
+  auto const & bm = GetFramework().GetBookmarkManager();
+  NSMutableDictionary<NSNumber *, NSNumber *> * result = [NSMutableDictionary dictionary];
+  for (NSNumber * identifier in trackIds)
+    if (Track const * track = bm.GetTrack(static_cast<kml::TrackId>(identifier.unsignedLongLongValue)))
+      result[identifier] = @(track->GetColor(0).GetRGBA());
+  return result;
+}
+
++ (void)restoreBookmarkColors:(NSDictionary<NSNumber *, NSNumber *> *)colors
+{
+  auto & bm = GetFramework().GetBookmarkManager();
+  auto session = bm.GetEditSession();
+  for (NSNumber * identifier in colors)
+  {
+    Bookmark * bookmark = session.GetBookmarkForEdit(static_cast<kml::MarkId>(identifier.unsignedLongLongValue));
+    if (bookmark == nullptr)
+      continue;
+    uint64_t const packed = colors[identifier].unsignedLongLongValue;
+    kml::BookmarkData data = bookmark->GetData();
+    data.m_color = {static_cast<kml::PredefinedColor>(packed >> 32), static_cast<uint32_t>(packed)};
+    bookmark->SetData(data);
+  }
+}
+
++ (void)restoreTrackColors:(NSDictionary<NSNumber *, NSNumber *> *)colors
+{
+  auto & bm = GetFramework().GetBookmarkManager();
+  auto session = bm.GetEditSession();
+  for (NSNumber * identifier in colors)
+    if (Track * track = session.GetTrackForEdit(static_cast<kml::TrackId>(identifier.unsignedLongLongValue)))
+      track->SetColor(dp::Color(colors[identifier].unsignedIntValue));
+}
+
++ (void)updateBookmark:(MWMMarkID)bookmarkId
+                  list:(MWMMarkGroupID)groupId
+                 title:(NSString *)title
+           description:(NSString *)description
+                 color:(OMBookmarkColor)color
+{
+  auto & bm = GetFramework().GetBookmarkManager();
+  Bookmark const * current = bm.GetBookmark(bookmarkId);
+  if (current == nullptr)
+    return;
+  auto session = bm.GetEditSession();
+  if (current->GetGroupId() != groupId && bm.HasBmCategory(groupId))
+    session.MoveBookmark(bookmarkId, current->GetGroupId(), groupId);
+  Bookmark * bookmark = session.GetBookmarkForEdit(bookmarkId);
+  if (color != OMBookmarkColorNone)
+  {
+    dp::Color const newColor = kml::ColorFromPredefinedColor(KmlColorFromBookmarkColor(color));
+    bookmark->SetColor(newColor);
+    bm.SetLastEditedBmColor(kml::MakeCustomBookmarkColorData(newColor));
+  }
+  bookmark->SetDescription(description.UTF8String);
+  if (title.UTF8String != bookmark->GetPreferredName())
+    bookmark->SetCustomName(title.UTF8String);
+}
+
++ (void)updateTrack:(MWMTrackID)trackId
+               list:(MWMMarkGroupID)groupId
+              title:(NSString *)title
+        description:(NSString *)description
+              color:(OMBookmarkColor)color
+{
+  auto & bm = GetFramework().GetBookmarkManager();
+  Track const * current = bm.GetTrack(trackId);
+  if (current == nullptr)
+    return;
+  auto session = bm.GetEditSession();
+  if (current->GetGroupId() != groupId && bm.HasBmCategory(groupId))
+    session.MoveTrack(trackId, current->GetGroupId(), groupId);
+  Track * track = session.GetTrackForEdit(trackId);
+  if (color != OMBookmarkColorNone)
+    track->SetColor(kml::ColorFromPredefinedColor(KmlColorFromBookmarkColor(color)));
+  track->SetName(title.UTF8String);
+  track->SetDescription(description.UTF8String);
 }
 
 #pragma mark - Category lookup

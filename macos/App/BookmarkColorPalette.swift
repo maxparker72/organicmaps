@@ -7,29 +7,31 @@ extension BookmarkColor {
     .green, .lime, .yellow, .orange, .deepOrange, .brown, .gray, .blueGray,
   ]
 
-  // Explicit sRGB components so the engine's getRed:green:blue: can always read
-  // them. Dynamic system colors (from SwiftUI Color.red etc.) live in a
-  // catalogue colorspace and would raise NSInvalidArgumentException.
+  // The engine's preset colors (kml::ColorFromPredefinedColor in libs/kml/types.hpp), so a swatch, the
+  // color it writes and the name shown for a stored color all agree. Explicit sRGB components, because
+  // dynamic system colors live in a catalogue colorspace the engine can't read.
   var rgbComponents: (CGFloat, CGFloat, CGFloat) {
+    let (r, g, b): (CGFloat, CGFloat, CGFloat)
     switch self {
-    case .red: return (0.95, 0.20, 0.20)
-    case .pink: return (1.00, 0.40, 0.60)
-    case .purple: return (0.65, 0.30, 0.85)
-    case .deepPurple: return (0.45, 0.25, 0.75)
-    case .blue: return (0.15, 0.50, 0.95)
-    case .lightBlue: return (0.30, 0.70, 0.95)
-    case .cyan: return (0.20, 0.85, 0.95)
-    case .teal: return (0.10, 0.65, 0.65)
-    case .green: return (0.30, 0.75, 0.35)
-    case .lime: return (0.65, 0.85, 0.20)
-    case .yellow: return (0.95, 0.85, 0.20)
-    case .orange: return (1.00, 0.60, 0.20)
-    case .deepOrange: return (1.00, 0.45, 0.25)
-    case .brown: return (0.55, 0.35, 0.25)
-    case .gray: return (0.55, 0.55, 0.55)
-    case .blueGray: return (0.45, 0.55, 0.60)
-    default: return (0.5, 0.5, 0.5)
+    case .red: (r, g, b) = (229, 27, 35)
+    case .pink: (r, g, b) = (255, 65, 130)
+    case .purple: (r, g, b) = (155, 36, 178)
+    case .deepPurple: (r, g, b) = (102, 57, 191)
+    case .blue: (r, g, b) = (0, 102, 204)
+    case .lightBlue: (r, g, b) = (36, 156, 242)
+    case .cyan: (r, g, b) = (20, 190, 205)
+    case .teal: (r, g, b) = (0, 165, 140)
+    case .green: (r, g, b) = (60, 140, 60)
+    case .lime: (r, g, b) = (147, 191, 57)
+    case .yellow: (r, g, b) = (255, 200, 0)
+    case .orange: (r, g, b) = (255, 150, 0)
+    case .deepOrange: (r, g, b) = (240, 100, 50)
+    case .brown: (r, g, b) = (128, 70, 51)
+    case .gray: (r, g, b) = (115, 115, 115)
+    case .blueGray: (r, g, b) = (89, 115, 128)
+    default: (r, g, b) = (128, 128, 128)
     }
+    return (r / 255, g / 255, b / 255)
   }
 
   var nsColor: NSColor {

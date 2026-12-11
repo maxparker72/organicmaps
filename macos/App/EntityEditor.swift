@@ -19,9 +19,11 @@ enum EntityEditor {
   static func bookmarkDescription(_ id: MWMMarkID) -> String { manager.description(forBookmarkId: id) }
   static func bookmarkGroup(_ id: MWMMarkID) -> MWMMarkGroupID { manager.category(forBookmarkId: id).categoryId }
 
+  /// `color` nil keeps the stored color exactly (a preset stays a preset).
   static func saveBookmark(_ id: MWMMarkID, group: MWMMarkGroupID, title: String,
-                           color: NSColor, description: String) {
-    manager.updateBookmark(id, setGroupId: group, title: title, color: color, description: description)
+                           color: BookmarkColor?, description: String) {
+    OMBookmarksHelper.updateBookmark(id, list: group, title: title, description: description,
+                                     color: color ?? BookmarkColor(rawValue: 0)!)
   }
 
   static func deleteBookmark(_ id: MWMMarkID) { manager.delete(bookmarks: [NSNumber(value: id)], tracks: []) }
@@ -33,9 +35,11 @@ enum EntityEditor {
   static func trackDescription(_ id: MWMTrackID) -> String { manager.description(forTrackId: id) }
   static func trackGroup(_ id: MWMTrackID) -> MWMMarkGroupID { manager.category(forTrackId: id).categoryId }
 
+  /// `color` nil keeps the stored color exactly (including its transparency).
   static func saveTrack(_ id: MWMTrackID, group: MWMMarkGroupID, title: String,
-                        color: NSColor, description: String) {
-    manager.updateTrack(id, setGroupId: group, color: color, title: title, description: description)
+                        color: BookmarkColor?, description: String) {
+    OMBookmarksHelper.updateTrack(id, list: group, title: title, description: description,
+                                  color: color ?? BookmarkColor(rawValue: 0)!)
   }
 
   static func deleteTrack(_ id: MWMTrackID) { manager.delete(bookmarks: [], tracks: [NSNumber(value: id)]) }

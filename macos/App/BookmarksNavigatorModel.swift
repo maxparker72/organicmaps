@@ -14,22 +14,7 @@ extension Notification.Name {
 }
 
 extension BookmarkColor {
-  var swiftUIColor: Color {
-    switch self {
-    case .red: return .red
-    case .blue: return .blue
-    case .purple, .deepPurple: return .purple
-    case .yellow: return .yellow
-    case .pink: return .pink
-    case .brown: return .brown
-    case .green, .lime: return .green
-    case .orange, .deepOrange: return .orange
-    case .lightBlue, .cyan: return .cyan
-    case .teal: return .teal
-    case .gray, .blueGray: return .gray
-    default: return .secondary
-    }
-  }
+  var swiftUIColor: Color { Color(nsColor: nsColor) }
 }
 
 /// Drives the bookmarks navigator from CoreApi's BookmarksManager and keeps it
@@ -147,13 +132,12 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
   }
 
   func setColorForItems(bookmarkIds: [NSNumber], trackIds: [NSNumber], color: BookmarkColor) {
-    let bmIds = bookmarkIds.map { MWMMarkID($0.uint64Value) }
-    let trIds = trackIds.map { MWMTrackID($0.uint64Value) }
-    let prior = captureColorAssignment(bookmarkIds: bmIds, trackIds: trIds)
-    let forward = ColorAssignment(
-      bookmarks: Dictionary(uniqueKeysWithValues: bmIds.map { ($0, color) }),
-      tracks: Dictionary(uniqueKeysWithValues: trIds.map { ($0, color) }))
-    applyColor(forward)
+    let prior = captureColorAssignment(bookmarkIds: bookmarkIds, trackIds: trackIds)
+    OMBookmarksHelper.setBookmarks(bookmarkIds, color: color)
+    OMBookmarksHelper.setTracks(trackIds, color: color)
+    let forward = captureColorAssignment(bookmarkIds: bookmarkIds, trackIds: trackIds)
+    OMBookmarksHelper.invalidateUserMarks()
+    refresh()
     registerColorUndo(prior: prior, forward: forward, name: "Set Color")
   }
 
@@ -219,9 +203,11 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
     var bookmarks: [MWMMarkID: MWMMarkGroupID]
     var tracks: [MWMTrackID: MWMMarkGroupID]
   }
+  /// Exact stored colors (see OMBookmarksHelper.colorsForBookmarks), so undo restores presets and
+  /// custom colors as they were.
   private struct ColorAssignment {
-    var bookmarks: [MWMMarkID: BookmarkColor]
-    var tracks: [MWMTrackID: BookmarkColor]
+    var bookmarks: [NSNumber: NSNumber]
+    var tracks: [NSNumber: NSNumber]
   }
   private struct VisibilityAssignment {
     var bookmarks: [MWMMarkID: Bool]
@@ -243,17 +229,9 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
     return MoveAssignment(bookmarks: bm, tracks: tr)
   }
 
-  private func captureColorAssignment(bookmarkIds: [MWMMarkID], trackIds: [MWMTrackID]) -> ColorAssignment {
-    var bm: [MWMMarkID: BookmarkColor] = [:]
-    for id in bookmarkIds where manager.hasBookmark(id) { bm[id] = BookmarkColor.closest(to: manager.bookmark(withId: id).bookmarkColor) }
-    var tr: [MWMTrackID: BookmarkColor] = [:]
-    // Colors may not match the palette exactly; snap to the nearest palette
-    // entry for the undo. Round-trip loss is the
-    // cost of staying inside the BookmarkColor bulk-bridge.
-    for id in trackIds where manager.hasTrack(id) {
-      tr[id] = BookmarkColor.closest(to: manager.track(withId: id).trackColor)
-    }
-    return ColorAssignment(bookmarks: bm, tracks: tr)
+  private func captureColorAssignment(bookmarkIds: [NSNumber], trackIds: [NSNumber]) -> ColorAssignment {
+    ColorAssignment(bookmarks: OMBookmarksHelper.colors(forBookmarks: bookmarkIds),
+                    tracks: OMBookmarksHelper.colors(forTracks: trackIds))
   }
 
   private func captureVisibilityAssignment(bookmarkIds: [MWMMarkID], trackIds: [MWMTrackID]) -> VisibilityAssignment {
@@ -287,12 +265,8 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
   }
 
   private func applyColor(_ assignment: ColorAssignment) {
-    var bmByColor: [BookmarkColor: [NSNumber]] = [:]
-    for (id, c) in assignment.bookmarks { bmByColor[c, default: []].append(NSNumber(value: id)) }
-    var trByColor: [BookmarkColor: [NSNumber]] = [:]
-    for (id, c) in assignment.tracks { trByColor[c, default: []].append(NSNumber(value: id)) }
-    for (c, ids) in bmByColor { OMBookmarksHelper.setBookmarks(ids, color: c) }
-    for (c, ids) in trByColor { OMBookmarksHelper.setTracks(ids, color: c) }
+    OMBookmarksHelper.restoreBookmarkColors(assignment.bookmarks)
+    OMBookmarksHelper.restoreTrackColors(assignment.tracks)
     OMBookmarksHelper.invalidateUserMarks()
     // MWMBookmark / MWMTrack snapshot color at init, so a bare
     // objectWillChange leaves the navigator rows showing the prior swatch.
