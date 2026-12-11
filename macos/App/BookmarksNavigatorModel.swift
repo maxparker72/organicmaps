@@ -70,7 +70,7 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
   }
 
   func showAll() {
-    OMBookmarksHelper.showAllItems()  // also clears any visual filter (bookmarks + tracks)
+    // Lists only: items hidden one by one stay hidden (their state is saved in the KML).
     manager.setUserCategoriesVisible(true)
     refresh()
   }
