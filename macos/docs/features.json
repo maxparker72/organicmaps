@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15",
+  "updated": "2026-12-10",
   "categories": {
     "MAP": "Map and navigation",
     "DL": "Offline maps",
@@ -560,7 +560,7 @@
       "test": "untested",
       "scope": "Projects group items across lists, with dates and an isolate mode.",
       "accept": "Create a project, add items from two lists, isolate it: only those items show.",
-      "notes": "Project lists appear as normal lists in the navigator and every list picker (R-S2). Quitting while isolated leaves the other items hidden, and since the Nov 2026 sync that includes bookmarks as well as tracks (R-S3, T-020). Re-importing a backup may duplicate projects (R-S19, unverified)."
+      "notes": "Tabled and hidden until the core is solid (D-13). Project lists appear as normal lists in the navigator and every list picker (R-S2). Quitting while isolated leaves the other items hidden, and since the Nov 2026 sync that includes bookmarks as well as tracks (R-S3, T-020). Re-importing a backup may duplicate projects (R-S19, unverified)."
     },
     {
       "fid": "PRJ-03",
@@ -571,7 +571,7 @@
       "test": "untested",
       "scope": "Ordered day-by-day itinerary inside a project.",
       "accept": "Order project items into days.",
-      "notes": "Data model exists (ItineraryEntry) but stores MarkIds, which change every launch; key entries by UUID. No UI."
+      "notes": "Tabled and hidden until the core is solid (D-13). Data model exists (ItineraryEntry) but stores MarkIds, which change every launch; key entries by UUID. No UI."
     },
     {
       "fid": "PRJ-04",
@@ -582,7 +582,7 @@
       "test": "untested",
       "scope": "AND/OR conditions on name, type, color, list, tag, region, distance, length.",
       "accept": "Build 'tracks longer than 10 km tagged hike' and apply it.",
-      "notes": "The default empty Name condition may hide everything on Apply (R-S9, unverified). Filter, isolation and Clear overwrite each other's visibility (R-S10). Hides from an active filter are saved, so quitting with a filter applied keeps those items hidden; Show All restores them."
+      "notes": "Tabled and hidden until the core is solid (D-13). The default empty Name condition may hide everything on Apply (R-S9, unverified). Filter, isolation and Clear overwrite each other's visibility (R-S10). Hides from an active filter are saved, so quitting with a filter applied keeps those items hidden; Show All restores them."
     },
     {
       "fid": "PRJ-05",
@@ -593,7 +593,7 @@
       "test": "untested",
       "scope": "Save filters, apply from the Filter menu, Select Matching for bulk actions.",
       "accept": "Save a filter, relaunch, apply it from the menu.",
-      "notes": ""
+      "notes": "Tabled and hidden until the core is solid (D-13). "
     },
     {
       "fid": "PRJ-06",

@@ -86,3 +86,10 @@ Upstream stores a bookmark color as a preset `{X, 0}` or a custom `{None, rgba}`
 
 **Why:** Upstream (8aa1cd4d18) made the old `{palette, rgba}` pair invalid; keeping it would mean fighting the engine on every load. Full any-color editing is a separate feature.
 
+## D-13 · Core first, then projects, then filters
+*Accepted · Dec 2026*
+
+Work goes in three stages. **Core:** the map, navigation and keyboard shortcuts, offline maps, search, inspecting places, building routes, and the library (lists, bookmarks, tracks, tags, organizing, import and export) are made solid first. **Projects** come next, then **filters**, once the metadata features they build on are in place. While the core is hardened, projects and filters are hidden behind one switch (`FeatureFlags.projectsAndFilters`); their code stays.
+
+**Why:** A small, reliable core is worth more than a broad one with glitches, and projects and filters change item visibility in ways that interfere with testing the core (R-S3, R-S10, T-020).
+

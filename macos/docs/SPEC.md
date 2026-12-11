@@ -15,7 +15,7 @@ Tasks, commits and tests refer to these IDs, for example `[macos] LIB-06: Keep i
 - **P0** needed for the first tester build, **P1** for beta, **P2** nice to have, **P3** later or never.
 - `R-B`, `R-S` and `R-E` references point to findings in REVIEW-2026-10.md.
 
-Status on 2026-11-15: 26 built, 28 partial, 10 missing, 0 planned, 3 dropped.
+Status on 2026-12-10: 26 built, 28 partial, 10 missing, 0 planned, 3 dropped.
 
 ## Map and navigation (MAP)
 
@@ -100,10 +100,10 @@ Status on 2026-11-15: 26 built, 28 partial, 10 missing, 0 planned, 3 dropped.
 | ID | Feature | Pri | Built | Behaviour | Acceptance check | Known gaps |
 |---|---|---|---|---|---|---|
 | PRJ-01 | Tags | P1 | Partial | Finder-style tags on items, token editor with suggestions, stored in KML so they travel with the data. | Tag an item, export its list, re-import: the tag is still there. | project: tags show as ordinary tags; removing one silently drops project membership (R-S2). |
-| PRJ-02 | Projects | P1 | Partial | Projects group items across lists, with dates and an isolate mode. | Create a project, add items from two lists, isolate it: only those items show. | Project lists appear as normal lists in the navigator and every list picker (R-S2). Quitting while isolated leaves the other items hidden, and since the Nov 2026 sync that includes bookmarks as well as tracks (R-S3, T-020). Re-importing a backup may duplicate projects (R-S19, unverified). |
-| PRJ-03 | Project itinerary | P2 | Missing | Ordered day-by-day itinerary inside a project. | Order project items into days. | Data model exists (ItineraryEntry) but stores MarkIds, which change every launch; key entries by UUID. No UI. |
-| PRJ-04 | Filter builder | P1 | Built | AND/OR conditions on name, type, color, list, tag, region, distance, length. | Build 'tracks longer than 10 km tagged hike' and apply it. | The default empty Name condition may hide everything on Apply (R-S9, unverified). Filter, isolation and Clear overwrite each other's visibility (R-S10). Hides from an active filter are saved, so quitting with a filter applied keeps those items hidden; Show All restores them. |
-| PRJ-05 | Saved filters | P2 | Built | Save filters, apply from the Filter menu, Select Matching for bulk actions. | Save a filter, relaunch, apply it from the menu. |  |
+| PRJ-02 | Projects | P1 | Partial | Projects group items across lists, with dates and an isolate mode. | Create a project, add items from two lists, isolate it: only those items show. | Tabled and hidden until the core is solid (D-13). Project lists appear as normal lists in the navigator and every list picker (R-S2). Quitting while isolated leaves the other items hidden, and since the Nov 2026 sync that includes bookmarks as well as tracks (R-S3, T-020). Re-importing a backup may duplicate projects (R-S19, unverified). |
+| PRJ-03 | Project itinerary | P2 | Missing | Ordered day-by-day itinerary inside a project. | Order project items into days. | Tabled and hidden until the core is solid (D-13). Data model exists (ItineraryEntry) but stores MarkIds, which change every launch; key entries by UUID. No UI. |
+| PRJ-04 | Filter builder | P1 | Built | AND/OR conditions on name, type, color, list, tag, region, distance, length. | Build 'tracks longer than 10 km tagged hike' and apply it. | Tabled and hidden until the core is solid (D-13). The default empty Name condition may hide everything on Apply (R-S9, unverified). Filter, isolation and Clear overwrite each other's visibility (R-S10). Hides from an active filter are saved, so quitting with a filter applied keeps those items hidden; Show All restores them. |
+| PRJ-05 | Saved filters | P2 | Built | Save filters, apply from the Filter menu, Select Matching for bulk actions. | Save a filter, relaunch, apply it from the menu. | Tabled and hidden until the core is solid (D-13).  |
 | PRJ-06 | Region attribution | P2 | Built | Items know which country/region they are in, used by filters and search. | Filter by a region name: only items in it match. |  |
 
 ## Settings (SET)
