@@ -25,6 +25,7 @@
 {
   drape_ptr<dp::GraphicsContextFactory> m_contextFactory;
   BOOL m_engineCreated;
+  BOOL m_renderingPaused;
   std::atomic<double> m_mapAngle;
   std::unique_ptr<gui::Skin> m_guiSkin;
 }
@@ -93,13 +94,37 @@
                                            selector:@selector(windowWillClose:)
                                                name:NSWindowWillCloseNotification
                                              object:self.window];
+    [NSNotificationCenter.defaultCenter addObserver:self
+                                           selector:@selector(windowOcclusionChanged:)
+                                               name:NSWindowDidChangeOcclusionStateNotification
+                                             object:self.window];
   }
+}
+
+// Like iOS in the background: stop drawing while the window is minimized or fully covered.
+- (void)windowOcclusionChanged:(NSNotification *)notification
+{
+  if (!m_engineCreated)
+    return;
+  BOOL const visible = (self.window.occlusionState & NSWindowOcclusionStateVisible) != 0;
+  if (visible == !m_renderingPaused)
+    return;
+  m_renderingPaused = !visible;
+  if (visible)
+    GetFramework().SetRenderingEnabled(nullptr);
+  else
+    GetFramework().SetRenderingDisabled(false /* destroySurface */);
 }
 
 - (void)viewWillMoveToWindow:(NSWindow *)newWindow
 {
   if (self.window != nil)
+  {
     [NSNotificationCenter.defaultCenter removeObserver:self name:NSWindowWillCloseNotification object:self.window];
+    [NSNotificationCenter.defaultCenter removeObserver:self
+                                                  name:NSWindowDidChangeOcclusionStateNotification
+                                                object:self.window];
+  }
   [super viewWillMoveToWindow:newWindow];
 }
 
@@ -172,8 +197,11 @@
   if (!m_engineCreated)
     return;
   CAMetalLayer * layer = (CAMetalLayer *)self.layer;
-  layer.contentsScale = [self backingScale];
-  GetFramework().UpdateVisualScale([self backingScale]);
+  CGFloat const scale = [self backingScale];
+  layer.contentsScale = scale;
+  GetFramework().UpdateVisualScale(scale);
+  // The ruler, compass and copyright are laid out by the skin at a fixed scale; rebuild it for this display.
+  m_guiSkin = std::make_unique<gui::Skin>(gui::ResolveGuiSkinFile("default"), static_cast<float>(scale));
   [self updateSurfaceSize];
 }
 
