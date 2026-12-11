@@ -9,7 +9,6 @@ struct MapsManagerView: View {
 
   @StateObject private var model = MapsManagerModel()
   @State private var searchText = ""
-  @State private var results: [MapNode] = []
   @State private var scope: Scope = .all
 
   /// Downloaded-mode rows, filtered by the current search text. Cheap —
@@ -51,16 +50,13 @@ struct MapsManagerView: View {
     .frame(minWidth: 480, minHeight: 440)
     .navigationTitle("Download Maps")
     .searchable(text: $searchText, prompt: scope == .all ? "Search regions" : "Filter downloaded")
-    .onChange(of: searchText) { _, query in
-      if scope == .all {
-        results = query.count >= 2 ? model.search(query) : []
-      }
-    }
-    .onChange(of: scope) { _, _ in
-      // Reset the All-mode search results when flipping back; downloaded-mode
-      // filters live off model.downloaded so it doesn't need its own buffer.
-      results = []
-    }
+    .onChange(of: searchText) { _, _ in runSearch() }
+    // Downloaded mode filters model.downloaded; back in All Regions, search the current text again.
+    .onChange(of: scope) { _, _ in runSearch() }
+  }
+
+  private func runSearch() {
+    model.searchResults = scope == .all && searchText.count >= 2 ? model.search(searchText) : []
   }
 
   @ViewBuilder private var allRegionsList: some View {
@@ -71,7 +67,7 @@ struct MapsManagerView: View {
         }
       }
     } else {
-      List(results) { node in
+      List(model.searchResults) { node in
         HStack {
           VStack(alignment: .leading, spacing: 2) {
             Text(node.name.isEmpty ? node.id : node.name)

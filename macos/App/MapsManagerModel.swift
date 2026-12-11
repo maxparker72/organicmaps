@@ -37,6 +37,8 @@ final class MapsManagerModel: NSObject, ObservableObject, OMMapsManagerDelegate 
   /// whenever the storage delegate fires so the "Downloaded" tab stays current
   /// while a download finishes or a delete completes.
   @Published var downloaded: [MapNode] = []
+  /// Results of the All Regions search; refreshed with the tree so their status stays current.
+  @Published var searchResults: [MapNode] = []
 
   private let manager = OMMapsManager()
 
@@ -66,6 +68,7 @@ final class MapsManagerModel: NSObject, ObservableObject, OMMapsManagerDelegate 
 
   func mapsManagerDidChange() {
     refresh(nodes: roots)
+    refresh(nodes: searchResults)
     refreshDownloaded()
   }
 

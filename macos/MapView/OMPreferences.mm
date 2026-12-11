@@ -158,7 +158,7 @@ MapStyle ToMapStyle(OMMapStyleKind k)
 
 + (void)setBookmarkTextPlacement:(OMBookmarkTextPlacement)placement
 {
-  settings::Placement p;
+  settings::Placement p = settings::Placement::Bottom;
   switch (placement)
   {
   case OMBookmarkTextPlacementNone: p = settings::Placement::None; break;

@@ -63,7 +63,15 @@ struct ContentView: View {
         .overlay(alignment: .trailing) { infoOverlay }
         .overlay(alignment: .top) {
           if routingModel.hasPoints {
-            RoutePlannerView(model: routingModel, onSaved: { _ in bookmarksModel.refresh() })
+            RoutePlannerView(model: routingModel, onSaved: { trackId in
+              bookmarksModel.refresh()
+              if trackId == 0 {
+                let alert = NSAlert()
+                alert.messageText = "Couldn't save the route as a track"
+                alert.informativeText = "Build the route first, then save it."
+                alert.runModal()
+              }
+            })
               .padding(.top, 16)
               .transition(.move(edge: .top))
           }
