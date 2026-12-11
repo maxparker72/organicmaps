@@ -44,7 +44,7 @@ final class RoutingModel: NSObject, ObservableObject, OMRoutingDelegate {
 
   func move(from: Int, to: Int) {
     OMRoutingHelper.movePoint(from: from, to: to)
-    if canBuild { build() }
+    if canBuild && !isBuilding { build() }
   }
 
   @discardableResult
@@ -54,7 +54,19 @@ final class RoutingModel: NSObject, ObservableObject, OMRoutingDelegate {
 
   // MARK: - OMRoutingDelegate
 
-  func routingDidUpdate() { refresh() }
+  /// Stops changed (planner or place page). As on iOS, a route that was shown follows its stops:
+  /// it rebuilds, or is closed when start or finish is gone, so stale distance and time never stay.
+  func routingDidUpdate() {
+    let hadRoute = isBuilt || isBuilding
+    refresh()
+    guard hadRoute else { return }
+    if canBuild {
+      build()
+    } else {
+      OMRoutingHelper.closeRoute()
+      refresh()
+    }
+  }
   func routingDidFinishBuilding(_ success: Bool, message: String?) {
     isBuilding = false
     errorMessage = success ? nil : message
