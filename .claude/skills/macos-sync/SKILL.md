@@ -79,6 +79,17 @@ Known kinds of breakage, cheapest checks first:
   (`git log upstream/master -S'<removed symbol>'`) and copy what upstream's iOS code does now
   (`iphone/CoreApi`, `iphone/Maps`). Prefer a small helper in `macos/` over re-adding an engine API.
   Re-add engine code only when the Mac app needs a capability upstream removed, and add it to the patch table.
+- **Changes the compiler can't see.** A green build is not enough: in Nov 2026 six bugs came from upstream
+  changing what a function does or renaming optional callbacks (macos/docs/AUDIT-2026-12.md). For every engine or
+  CoreApi function the Mac bridge calls, check upstream's diff for changed behaviour, not just signatures:
+  ```sh
+  grep -ohE '(GetRoutingManager|GetBookmarkManager|GetStorage|GetSearchAPI)\(\)\.[A-Za-z]+|session\.[A-Za-z]+' \
+    macos/MapView/*.mm | sed 's/.*\.//' | sort -u          # engine functions the bridge uses
+  git diff "${B}" upstream/master -- libs/map libs/storage libs/search libs/routing | grep -nE '^[-+].*\b(<name>)\('
+  ```
+  Also compare the optional methods of every CoreApi `@protocol` (e.g. `MWMBookmarksObserver.h`) with the
+  Swift methods that implement them; a renamed optional method compiles and is silently never called.
+  Where iOS changed how it calls something (`iphone/CoreApi`, `iphone/Maps`), mirror it.
 - A change that alters user-visible behaviour or stored data is a decision: add a `D-xx` entry to
   `macos/docs/DECISIONS.md`, and ask the user if it isn't clearly a like-for-like port.
 
