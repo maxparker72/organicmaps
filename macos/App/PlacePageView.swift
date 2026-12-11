@@ -162,17 +162,31 @@ struct PlacePageView: View {
   }
 
   @ViewBuilder private var contactSection: some View {
-    let rows: [(String, String)] = [
-      ("Phone", info.phone), ("Website", info.website), ("Menu", info.websiteMenu),
-      ("Email", info.email), ("Facebook", info.facebook), ("Instagram", info.instagram),
-      ("Twitter", info.twitter),
-    ].compactMap { label, value in value.map { (label, $0) } }
+    let rows: [(String, String, URL?)] = [
+      ("Phone", info.phone, info.phone.flatMap { Self.url("tel:", $0.filter { !$0.isWhitespace }) }),
+      ("Website", info.website, info.website.flatMap { Self.webURL($0) }),
+      ("Menu", info.websiteMenu, info.websiteMenu.flatMap { Self.webURL($0) }),
+      ("Email", info.email, info.email.flatMap { Self.url("mailto:", $0) }),
+      ("Facebook", info.facebook, info.facebook.flatMap { Self.webURL($0) }),
+      ("Instagram", info.instagram, info.instagram.flatMap { Self.webURL($0) }),
+      ("Twitter", info.twitter, info.twitter.flatMap { Self.webURL($0) }),
+    ].compactMap { label, value, url in value.map { (label, $0, url) } }
 
     if !rows.isEmpty {
       section("Contact") {
-        ForEach(rows, id: \.0) { detail($0.0, $0.1) }
+        ForEach(rows, id: \.0) { detail($0.0, $0.1, link: $0.2) }
       }
     }
+  }
+
+  private static func url(_ scheme: String, _ value: String) -> URL? {
+    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed).flatMap { URL(string: scheme + $0) }
+  }
+
+  /// OSM websites often lack a scheme.
+  private static func webURL(_ value: String) -> URL? {
+    let lower = value.lowercased()
+    return URL(string: lower.hasPrefix("http://") || lower.hasPrefix("https://") ? value : "https://" + value)
   }
 
   @ViewBuilder private var detailsSection: some View {
@@ -186,7 +200,9 @@ struct PlacePageView: View {
 
     if !rows.isEmpty {
       section("Details") {
-        ForEach(rows, id: \.0) { detail($0.0, $0.1) }
+        ForEach(rows, id: \.0) { row in
+          detail(row.0, row.1, link: row.0 == "Wikipedia" ? info.wikipediaURL.flatMap { URL(string: $0) } : nil)
+        }
       }
     }
   }
@@ -238,10 +254,14 @@ struct PlacePageView: View {
     }
   }
 
-  private func detail(_ label: String, _ value: String) -> some View {
+  private func detail(_ label: String, _ value: String, link: URL? = nil) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       Text(label).font(.caption).foregroundStyle(.secondary)
-      Text(value).textSelection(.enabled)
+      if let link {
+        Link(value, destination: link).help(link.absoluteString)
+      } else {
+        Text(value).textSelection(.enabled)
+      }
     }
   }
 }

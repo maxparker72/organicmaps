@@ -15,7 +15,7 @@ Tasks, commits and tests refer to these IDs, for example `[macos] LIB-06: Keep i
 - **P0** needed for the first tester build, **P1** for beta, **P2** nice to have, **P3** later or never.
 - `R-B`, `R-S` and `R-E` references point to findings in REVIEW-2026-10.md.
 
-Status on 2026-12-11: 34 built, 20 partial, 8 missing, 0 planned, 5 dropped.
+Status on 2026-12-11: 35 built, 19 partial, 8 missing, 0 planned, 5 dropped.
 
 ## Map and navigation (MAP)
 
@@ -57,9 +57,9 @@ Status on 2026-12-11: 34 built, 20 partial, 8 missing, 0 planned, 5 dropped.
 | ID | Feature | Pri | Built | Behaviour | Acceptance check | Known gaps |
 |---|---|---|---|---|---|---|
 | PP-01 | Place inspector | P0 | Partial | Clicking a POI opens an inspector with name, type, address, coordinates, details, routing buttons. | Click a shop: inspector shows its details; Cmd-I hides and shows the pane. | Bookmarks, route stops and share links use the click point, not the place's coordinate (R-B6). |
-| PP-02 | Contact links | P2 | Partial | Phone, website and email open in the default app. | Click a website in the inspector: it opens in the browser. | Shown as selectable text only. |
+| PP-02 | Contact links | P2 | Built | Phone, website and email open in the default app. | Click a website in the inspector: it opens in the browser. | Phone, website, menu, email and social links open in the default app; social handles become full links (Dec 2026). |
 | PP-03 | Opening hours | P2 | Partial | Formatted weekly hours with open/closed now. | A shop with hours shows a readable table and its current state. | Raw OSM string shown. |
-| PP-04 | Wikipedia description | P2 | Missing | Excerpt and link when the feature has a Wikipedia tag. | Click a landmark with Wikipedia data: excerpt and link appear. | Only the raw tag is shown. |
+| PP-04 | Wikipedia description | P2 | Missing | Excerpt and link when the feature has a Wikipedia tag. | Click a landmark with Wikipedia data: excerpt and link appear. | The Wikipedia entry links to the article (Dec 2026); the article summary isn't shown yet. |
 | PP-05 | Share location | P1 | Partial | Copy a web link (https://omaps.app/...) and open the macOS share sheet. | Copy link for a place, paste in a browser: it opens that place. | Copies the om:// app link, which doesn't open in a browser. |
 
 ## Route planning (RTE)

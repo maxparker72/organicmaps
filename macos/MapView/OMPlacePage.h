@@ -38,6 +38,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, copy, nullable) NSString * facebook;
 @property(nonatomic, copy, nullable) NSString * instagram;
 @property(nonatomic, copy, nullable) NSString * twitter;
+@property(nonatomic, copy, nullable) NSString * wikipediaURL;
 
 // Details.
 @property(nonatomic, copy, nullable) NSString * elevation;

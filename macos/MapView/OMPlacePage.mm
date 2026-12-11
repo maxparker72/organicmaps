@@ -4,6 +4,9 @@
 
 #include "map/place_page_info.hpp"
 
+#include "indexer/feature_meta.hpp"
+#include "indexer/validate_and_format_contacts.hpp"
+
 #include "platform/distance.hpp"
 
 #include "base/math.hpp"
@@ -84,7 +87,7 @@ OMPlaceInfo * BuildPlaceInfo()
   place.categoryId = categoryId == kml::kInvalidMarkGroupId ? 0 : categoryId;
 
   using MetadataID = osm::MapObject::MetadataID;
-  info.ForEachMetadataReadable([&place](MetadataID metaID, std::string const & value)
+  info.ForEachMetadataReadable([&place, &info](MetadataID metaID, std::string const & value)
   {
     switch (metaID)
     {
@@ -93,9 +96,17 @@ OMPlaceInfo * BuildPlaceInfo()
     case MetadataID::FMD_WEBSITE: place.website = ToNSStringOrNil(value); break;
     case MetadataID::FMD_WEBSITE_MENU: place.websiteMenu = ToNSStringOrNil(value); break;
     case MetadataID::FMD_EMAIL: place.email = ToNSStringOrNil(value); break;
-    case MetadataID::FMD_CONTACT_FACEBOOK: place.facebook = ToNSStringOrNil(value); break;
-    case MetadataID::FMD_CONTACT_INSTAGRAM: place.instagram = ToNSStringOrNil(value); break;
-    case MetadataID::FMD_CONTACT_TWITTER: place.twitter = ToNSStringOrNil(value); break;
+    // Social contacts are stored as handles or links; show the full link, as iOS opens it.
+    case MetadataID::FMD_CONTACT_FACEBOOK:
+    case MetadataID::FMD_CONTACT_INSTAGRAM:
+    case MetadataID::FMD_CONTACT_TWITTER:
+    {
+      NSString * url = ToNSStringOrNil(osm::socialContactToURL(metaID, value));
+      if (metaID == MetadataID::FMD_CONTACT_FACEBOOK) place.facebook = url;
+      else if (metaID == MetadataID::FMD_CONTACT_INSTAGRAM) place.instagram = url;
+      else place.twitter = url;
+      break;
+    }
     case MetadataID::FMD_OPERATOR: place.ppOperator = ToNSStringOrNil(value); break;
     case MetadataID::FMD_BRAND: place.brand = ToNSStringOrNil(value); break;
     case MetadataID::FMD_CUISINE: place.cuisine = ToNSStringOrNil(value); break;
@@ -105,7 +116,10 @@ OMPlaceInfo * BuildPlaceInfo()
     case MetadataID::FMD_LEVEL: place.level = ToNSStringOrNil(value); break;
     case MetadataID::FMD_CAPACITY: place.capacity = ToNSStringOrNil(value); break;
     case MetadataID::FMD_POSTCODE: place.postcode = ToNSStringOrNil(value); break;
-    case MetadataID::FMD_WIKIPEDIA: place.wikipedia = ToNSStringOrNil(value); break;
+    case MetadataID::FMD_WIKIPEDIA:
+      place.wikipedia = ToNSStringOrNil(value);
+      place.wikipediaURL = ToNSStringOrNil(feature::Metadata::ToWikiURL(std::string(info.GetMetadata(metaID))));
+      break;
     case MetadataID::FMD_DESCRIPTION: place.descriptionText = ToNSStringOrNil(value); break;
     case MetadataID::FMD_ELE:
     {

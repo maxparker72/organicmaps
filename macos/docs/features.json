@@ -248,11 +248,11 @@
       "category": "Place page",
       "name": "Contact links",
       "priority": "P2",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
       "scope": "Phone, website and email open in the default app.",
       "accept": "Click a website in the inspector: it opens in the browser.",
-      "notes": "Shown as selectable text only."
+      "notes": "Phone, website, menu, email and social links open in the default app; social handles become full links (Dec 2026)."
     },
     {
       "fid": "PP-03",
@@ -274,7 +274,7 @@
       "test": "untested",
       "scope": "Excerpt and link when the feature has a Wikipedia tag.",
       "accept": "Click a landmark with Wikipedia data: excerpt and link appear.",
-      "notes": "Only the raw tag is shown."
+      "notes": "The Wikipedia entry links to the article (Dec 2026); the article summary isn't shown yet."
     },
     {
       "fid": "PP-05",
