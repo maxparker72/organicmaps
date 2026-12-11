@@ -104,11 +104,11 @@ struct NavigatorTableView: View {
         engineFocus(only)
       }
     }
-    .onChange(of: selection.count) { _, count in
+    .onChange(of: selection.selection) { _, items in
       // Single-row selection drives engine place-page (matches the tree view's
-      // single-click behaviour). 2+ items leave engine selection alone — the
-      // multi-selection inspector takes over the right pane via ContentView.
-      if count == 1, let only = selection.selection.first {
+      // single-click behaviour), including a click from one row to another. 2+ items
+      // leave engine selection alone — the multi-selection inspector takes over.
+      if items.count == 1, let only = items.first {
         engineFocus(only)
       }
     }
