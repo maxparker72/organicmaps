@@ -72,11 +72,11 @@ void AddCurrentPlaceAsPoint(OMRoutePointKind kind)
 
   RouteMarkData data;
   data.m_title = info.GetTitle();
-  data.m_position = info.GetBuildInfo().m_mercator;
+  data.m_position = info.GetMercator();
   data.m_pointType = ToMarkType(kind);
   if (kind == OMRoutePointKindIntermediate)
     data.m_intermediateIndex = f.GetRoutingManager().GetRoutePointsCount();
-  f.GetRoutingManager().AddRoutePoint(std::move(data), false /* reorderIntermediatePoints */);
+  f.GetRoutingManager().AddRoutePoint(std::move(data), false /* optimize */);
 }
 }  // namespace
 
@@ -128,14 +128,13 @@ void AddCurrentPlaceAsPoint(OMRoutePointKind kind)
 
 + (void)setStartForCurrentPlace
 {
-  GetFramework().GetRoutingManager().RemoveRoutePoint(RouteMarkType::Start, 0);
+  // AddRoutePoint replaces the existing start itself; removing it here first would drop a stop.
   AddCurrentPlaceAsPoint(OMRoutePointKindStart);
   [[OMRoutingHelper shared].delegate routingDidUpdate];
 }
 
 + (void)setFinishForCurrentPlace
 {
-  GetFramework().GetRoutingManager().RemoveRoutePoint(RouteMarkType::Finish, 0);
   AddCurrentPlaceAsPoint(OMRoutePointKindFinish);
   [[OMRoutingHelper shared].delegate routingDidUpdate];
 }
@@ -150,33 +149,28 @@ void AddCurrentPlaceAsPoint(OMRoutePointKind kind)
 
   RouteMarkData newPoint;
   newPoint.m_title = info.GetTitle();
-  newPoint.m_position = info.GetBuildInfo().m_mercator;
+  newPoint.m_position = info.GetMercator();
   newPoint.m_pointType = RouteMarkType::Start;
 
-  auto existing = rm.GetRoutePoints();
-  if (existing.empty())
+  bool hasStart = false, hasFinish = false;
+  for (auto const & p : rm.GetRoutePoints())
   {
-    rm.AddRoutePoint(std::move(newPoint), false /* reorderIntermediatePoints */);
+    hasStart |= p.m_pointType == RouteMarkType::Start;
+    hasFinish |= p.m_pointType == RouteMarkType::Finish;
+  }
+  if (hasStart && hasFinish)
+  {
+    // Append as the last stop, then move it to the front; the old start becomes the first stop.
+    newPoint.m_pointType = RouteMarkType::Intermediate;
+    rm.AddRoutePoint(std::move(newPoint), false /* optimize */);
+    rm.MoveRoutePoint(rm.GetRoutePointsCount() - 2, 0);
   }
   else
   {
-    rm.RemoveRoutePoints();
-    rm.AddRoutePoint(std::move(newPoint), false /* reorderIntermediatePoints */);
-    for (size_t i = 0; i < existing.size(); ++i)
-    {
-      RouteMarkData d = existing[i];
-      if (i == existing.size() - 1)
-      {
-        d.m_pointType = RouteMarkType::Finish;
-        d.m_intermediateIndex = 0;
-      }
-      else
-      {
-        d.m_pointType = RouteMarkType::Intermediate;
-        d.m_intermediateIndex = i;
-      }
-      rm.AddRoutePoint(std::move(d), false /* reorderIntermediatePoints */);
-    }
+    // With only a start, it becomes the finish so the new point can take its place.
+    if (hasStart)
+      rm.MoveRoutePoint(0, 1);
+    rm.AddRoutePoint(std::move(newPoint), false /* optimize */);
   }
   [[OMRoutingHelper shared].delegate routingDidUpdate];
 }
@@ -185,8 +179,8 @@ namespace
 {
 // Shared body for "add stop" — preserves start/finish; new point lands as an
 // intermediate at `targetIndex`, or fills the start/finish slot if missing.
-// Every AddRoutePoint call in this file passes reorderIntermediatePoints = false: the
-// engine's default re-sorts intermediates by proximity, which overrides the index chosen here.
+// AddRoutePoint always appends intermediates before the finish (and optimize = true would re-sort them),
+// so the stop is moved to `targetIndex` afterwards.
 void AddStopForCurrentPlaceAt(size_t targetIndex)
 {
   auto & f = GetFramework();
@@ -197,7 +191,7 @@ void AddStopForCurrentPlaceAt(size_t targetIndex)
 
   RouteMarkData data;
   data.m_title = info.GetTitle();
-  data.m_position = info.GetBuildInfo().m_mercator;
+  data.m_position = info.GetMercator();
 
   auto const cppPoints = rm.GetRoutePoints();
   bool hasStart = false, hasFinish = false;
@@ -218,9 +212,13 @@ void AddStopForCurrentPlaceAt(size_t targetIndex)
   else
   {
     data.m_pointType = RouteMarkType::Intermediate;
-    data.m_intermediateIndex = targetIndex;
+    size_t const appended = cppPoints.size() - 2;
+    rm.AddRoutePoint(std::move(data), false /* optimize */);
+    if (targetIndex < appended)
+      rm.MoveRoutePoint(1 + appended, 1 + targetIndex);
+    return;
   }
-  rm.AddRoutePoint(std::move(data), false /* reorderIntermediatePoints */);
+  rm.AddRoutePoint(std::move(data), false /* optimize */);
 }
 }  // namespace
 
@@ -251,7 +249,7 @@ void AddStopForCurrentPlaceAt(size_t targetIndex)
 
   RouteMarkData data;
   data.m_title = info.GetTitle();
-  data.m_position = info.GetBuildInfo().m_mercator;
+  data.m_position = info.GetMercator();
 
   auto const cppPoints = rm.GetRoutePoints();
   bool hasStart = false, hasFinish = false;
@@ -264,12 +262,12 @@ void AddStopForCurrentPlaceAt(size_t targetIndex)
   if (!hasStart)
   {
     data.m_pointType = RouteMarkType::Start;
-    rm.AddRoutePoint(std::move(data), false /* reorderIntermediatePoints */);
+    rm.AddRoutePoint(std::move(data), false /* optimize */);
   }
   else if (!hasFinish)
   {
     data.m_pointType = RouteMarkType::Finish;
-    rm.AddRoutePoint(std::move(data), false /* reorderIntermediatePoints */);
+    rm.AddRoutePoint(std::move(data), false /* optimize */);
   }
   else
   {

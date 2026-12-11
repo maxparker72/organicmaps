@@ -26,7 +26,7 @@ Rendering              libs/drape       Metal backend → MetalContextFactory (i
 - Only touch items that actually change. Calling `SetIsVisible` or `SetColor` with the current value still dirties the item and rewrites its KML file.
 
 **Engine defaults to know.**
-- `AddRoutePoint(data, reorderIntermediatePoints = true)` re-sorts stops. Pass `false` when the bridge picks the index.
+- `AddRoutePoint(data, optimize)` replaces an existing start or finish itself and appends stops before the finish (`optimize = true` re-sorts them). The bridge passes `false` and positions stops with `MoveRoutePoint`.
 - `Track::SetColor` writes only `m_rgba` on layer 0. Set both `m_predefinedColor` and `m_rgba` on every layer.
 - `Bookmark::SetIsVisible` is runtime-only. Hidden bookmarks reappear after a relaunch unless `m_data.m_visible` is also set.
 - `DeactivateMapSelection` clears the search pins unless viewport search is active, so the desktop refills them when the place page closes (`OMSearch.refillPins`).

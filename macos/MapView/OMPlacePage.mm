@@ -69,7 +69,7 @@ OMPlaceInfo * BuildPlaceInfo()
   place.subtitle = @(info.GetSubtitle().c_str());
   place.address = @(info.GetAddress().c_str());
 
-  ms::LatLon const ll = mercator::ToLatLon(info.GetBuildInfo().m_mercator);
+  ms::LatLon const ll = mercator::ToLatLon(info.GetMercator());
   place.latitude = ll.m_lat;
   place.longitude = ll.m_lon;
 

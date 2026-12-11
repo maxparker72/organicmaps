@@ -32,6 +32,6 @@ xcodebuild -project macos/mapo.xcodeproj -scheme mapo -configuration Debug -dest
 - Engine calls happen on the main thread. `BookmarkManager` asserts it.
 - Check that a list exists (`HasBmCategory`) before passing a group id to the engine. Both 0 and `kml::kInvalidMarkGroupId` abort.
 - Group bulk changes in one `GetEditSession()`.
-- Pass `reorderIntermediatePoints = false` to `AddRoutePoint` when the bridge picks the index.
+- `AddRoutePoint(data, optimize)`: pass `optimize = false`. It replaces an existing start or finish itself (don't remove it first) and always appends a stop before the finish; move it into place with `MoveRoutePoint` (flat indexes, start = 0).
 - Use the place's coordinate (`info.GetMercator()`), not the click point (`GetBuildInfo().m_mercator`).
 - Commits: `[macos] <SPEC-ID>: <change>`, for example `[macos] LIB-06: keep imported track widths`.
