@@ -41,7 +41,13 @@
 
   auto & bmManager = f.GetBookmarkManager();
   auto & info = f.GetCurrentPlacePageInfo();
-  kml::MarkGroupId const categoryId = f.LastEditedBMCategory();
+  kml::MarkGroupId categoryId = f.LastEditedBMCategory();
+  // A bookmark made on a track goes into the track's list, as on iOS.
+  if (info.IsTrack())
+  {
+    if (Track const * track = bmManager.GetTrack(info.GetTrackId()); track && bmManager.HasBmCategory(track->GetGroupId()))
+      categoryId = track->GetGroupId();
+  }
 
   auto bmData = info.MakeBookmarkData();
   bmData.m_color = f.LastEditedBMColor();
@@ -494,9 +500,10 @@ kml::PredefinedColor KmlColorFromBookmarkColor(OMBookmarkColor bookmarkColor)
 
 + (void)moveBookmarks:(NSArray<NSNumber *> *)bookmarkIds toList:(MWMMarkGroupID)groupId
 {
-  if (groupId == kml::kInvalidMarkGroupId)
-    return;
   auto & bm = GetFramework().GetBookmarkManager();
+  // An undo can return items to a list deleted since; moving into a missing list aborts.
+  if (!bm.HasBmCategory(groupId))
+    return;
   auto session = bm.GetEditSession();
   for (NSNumber * identifier in bookmarkIds)
   {
@@ -512,9 +519,10 @@ kml::PredefinedColor KmlColorFromBookmarkColor(OMBookmarkColor bookmarkColor)
 
 + (void)moveTracks:(NSArray<NSNumber *> *)trackIds toList:(MWMMarkGroupID)groupId
 {
-  if (groupId == kml::kInvalidMarkGroupId)
-    return;
   auto & bm = GetFramework().GetBookmarkManager();
+  // An undo can return items to a list deleted since; moving into a missing list aborts.
+  if (!bm.HasBmCategory(groupId))
+    return;
   auto session = bm.GetEditSession();
   for (NSNumber * identifier in trackIds)
   {
