@@ -64,7 +64,8 @@ final class SearchModel: NSObject, ObservableObject, OMSearchDelegate {
   /// pins on the map immediately, so go straight to showAllOnMap.
   func runCategory(_ key: String) {
     pendingCategoryFlag = true
-    setQuerySilently(key + " ")
+    // The localized name is the query, as on iOS (the key itself isn't a search term).
+    setQuerySilently(NSLocalizedString(key, comment: "") + " ")
     showAllOnMap()
   }
 

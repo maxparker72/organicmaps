@@ -202,18 +202,14 @@ struct SearchView: View {
     .padding(.vertical, 24)
   }
 
-  /// Best-effort category labelling. Engine keys are localization keys
-  /// (e.g. "food", "transport"); until the macOS app bundles strings.txt we
-  /// title-case the key as a passable English label.
-  private func categoryTitle(_ key: String) -> String {
-    let cleaned = key.replacingOccurrences(of: "_", with: " ")
-    return cleaned.prefix(1).uppercased() + cleaned.dropFirst()
-  }
+  /// Engine keys ("category_eat") are localization keys, as on iOS.
+  private func categoryTitle(_ key: String) -> String { NSLocalizedString(key, comment: "") }
 
   /// Map common OSM category keys to SF Symbols. Falls back to a generic icon.
   private func categoryIcon(_ key: String) -> String {
-    switch key {
-    case "food", "eat", "restaurant":          return "fork.knife"
+    switch key.replacingOccurrences(of: "category_", with: "") {
+    case "eat", "restaurant":                  return "fork.knife"
+    case "food":                               return "cart"
     case "drink", "bar", "cafe":               return "cup.and.saucer"
     case "transport":                          return "tram.fill"
     case "fuel":                               return "fuelpump"

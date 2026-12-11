@@ -102,6 +102,13 @@ targets:
       # MetalContextFactory is shared with the iOS app target; compile it here.
       - path: ../iphone/Maps/Core/MapRendering/MetalContextFactory.h
       - path: ../iphone/Maps/Core/MapRendering/MetalContextFactory.mm
+      # The engine localizes place types, categories and other strings through NSLocalizedString
+      # (libs/platform/localization.mm), so the app needs the same translations iOS bundles.
+      # InfoPlist.strings is left out: it would rename the app.
+      - path: ../iphone/Maps/LocalizedStrings
+        buildPhase: resources
+        excludes:
+          - "**/InfoPlist.strings"
     settings:
       base:
         PRODUCT_NAME: mapo
