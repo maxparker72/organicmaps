@@ -68,7 +68,8 @@
 + (NSString *)omLinkForLat:(double)lat lon:(double)lon name:(NSString *)name
 {
   constexpr double kShareZoom = 17.0;
-  std::string const link = ge0::GenerateShortShowMapUrl(lat, lon, kShareZoom, name.UTF8String);
+  // The https form opens in a browser as well as in the apps; it's what iOS and Android share.
+  std::string const link = ge0::GenerateHttpShowMapUrl(lat, lon, kShareZoom, name.UTF8String);
   return @(link.c_str());
 }
 

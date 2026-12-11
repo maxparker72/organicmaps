@@ -220,7 +220,7 @@ struct PlacePageView: View {
         pb.clearContents()
         pb.setString(link, forType: .string)
       } label: {
-        Label("Copy Organic Maps Link", systemImage: "link")
+        Label("Copy Link", systemImage: "link")
       }
     }
   }
