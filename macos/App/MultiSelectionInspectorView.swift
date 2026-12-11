@@ -151,7 +151,7 @@ struct MultiSelectionInspectorView: View {
       colorMenu
       tagAddMenu
       tagRemoveMenu
-      projectMenu
+      if FeatureFlags.projectsAndFilters { projectMenu }
       HStack(spacing: 10) {
         Button { setVisible(true) } label: {
           Label("Show", systemImage: "eye")

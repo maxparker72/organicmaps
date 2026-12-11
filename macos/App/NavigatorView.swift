@@ -72,7 +72,7 @@ struct NavigatorView: View {
       switch viewMode {
       case .tree:
         List {
-          if !savedFilters.filters.isEmpty {
+          if FeatureFlags.projectsAndFilters && !savedFilters.filters.isEmpty {
             smartFiltersSection
           }
           ForEach(visibleLists, id: \.categoryId) { list in

@@ -51,17 +51,20 @@ struct MapoApp: App {
           BookmarkFiles.runBackupPanel()
         }
       }
-      CommandMenu("Filter") {
-        Button("Filter Bookmarks…") { openWindow(id: "filter-builder") }
-          .keyboardShortcut("f", modifiers: [.command, .shift])
-        SavedFiltersMenu()
-        Button("Clear Filter") {
-          BookmarksManager.shared().setUserCategoriesVisible(true)
-          OMBookmarksHelper.showAllItems()
-          NotificationCenter.default.post(name: .omItemVisibilityChanged, object: nil)
-          SavedFiltersStore.shared.setActive(nil)
+      if FeatureFlags.projectsAndFilters {
+        CommandMenu("Filter") {
+          Button("Filter Bookmarks…") { openWindow(id: "filter-builder") }
+            .keyboardShortcut("f", modifiers: [.command, .shift])
+          SavedFiltersMenu()
+          Button("Clear Filter") {
+            BookmarksManager.shared().setUserCategoriesVisible(true)
+            OMBookmarksHelper.showAllItems()
+            NotificationCenter.default.post(name: .omItemVisibilityChanged, object: nil)
+            SavedFiltersStore.shared.setActive(nil)
+          }
         }
-        Divider()
+      }
+      CommandGroup(after: .textEditing) {
         Button("Find in Library") {
           NotificationCenter.default.post(name: .omFindInLibrary, object: nil)
         }

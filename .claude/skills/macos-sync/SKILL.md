@@ -83,7 +83,7 @@ Known kinds of breakage, cheapest checks first:
   changing what a function does or renaming optional callbacks (macos/docs/AUDIT-2026-12.md). For every engine or
   CoreApi function the Mac bridge calls, check upstream's diff for changed behaviour, not just signatures:
   ```sh
-  grep -ohE '(GetRoutingManager|GetBookmarkManager|GetStorage|GetSearchAPI)\(\)\.[A-Za-z]+|session\.[A-Za-z]+' \
+  grep -ohE '(GetRoutingManager|GetBookmarkManager|GetStorage|GetSearchAPI)\(\)\.[A-Za-z]+|\b(session|rm|bm)\.[A-Za-z]+' \
     macos/MapView/*.mm | sed 's/.*\.//' | sort -u          # engine functions the bridge uses
   git diff "${B}" upstream/master -- libs/map libs/storage libs/search libs/routing | grep -nE '^[-+].*\b(<name>)\('
   ```

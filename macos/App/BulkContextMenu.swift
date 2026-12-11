@@ -60,14 +60,16 @@ struct BulkContextMenu: View {
         }
       }
     }
-    Menu("Add to project") {
-      if projectsModel.projects.isEmpty {
-        Text("No projects yet").foregroundStyle(.secondary)
-      } else {
-        ForEach(projectsModel.projects) { project in
-          Button(project.name) {
-            for id in bookmarkIds { projectsModel.addBookmark(id, to: project) }
-            for id in trackIds { projectsModel.addTrack(id, to: project) }
+    if FeatureFlags.projectsAndFilters {
+      Menu("Add to project") {
+        if projectsModel.projects.isEmpty {
+          Text("No projects yet").foregroundStyle(.secondary)
+        } else {
+          ForEach(projectsModel.projects) { project in
+            Button(project.name) {
+              for id in bookmarkIds { projectsModel.addBookmark(id, to: project) }
+              for id in trackIds { projectsModel.addTrack(id, to: project) }
+            }
           }
         }
       }

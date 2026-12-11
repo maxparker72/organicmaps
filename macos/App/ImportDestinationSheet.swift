@@ -53,16 +53,18 @@ struct ImportDestinationSheet: View {
           }
         }
 
-        Picker("Project", selection: $projectId) {
-          Text("None").tag(MWMMarkGroupID(0))
-          if !projectsModel.projects.isEmpty {
-            Divider()
-            ForEach(projectsModel.projects) { project in
-              Text(project.name).tag(project.categoryId)
+        if FeatureFlags.projectsAndFilters {
+          Picker("Project", selection: $projectId) {
+            Text("None").tag(MWMMarkGroupID(0))
+            if !projectsModel.projects.isEmpty {
+              Divider()
+              ForEach(projectsModel.projects) { project in
+                Text(project.name).tag(project.categoryId)
+              }
             }
           }
+          .disabled(projectsModel.projects.isEmpty)
         }
-        .disabled(projectsModel.projects.isEmpty)
       }
       .formStyle(.grouped)
 

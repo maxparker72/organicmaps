@@ -198,7 +198,7 @@ struct ContentView: View {
   // MARK: - Overlays
 
   private var leadingPanesWidth: CGFloat {
-    (showNavigator ? navigatorViewMode.paneWidth : 0) + (showProjects ? 300 : 0)
+    (showNavigator ? navigatorViewMode.paneWidth : 0) + (FeatureFlags.projectsAndFilters && showProjects ? 300 : 0)
   }
 
   // Side-by-side leading panes: bookmarks navigator and projects pane. Each is
@@ -229,7 +229,7 @@ struct ContentView: View {
           viewMode: $navigatorViewMode)
           .transition(.move(edge: .leading))
       }
-      if showProjects {
+      if FeatureFlags.projectsAndFilters && showProjects {
         ProjectsPaneView(
           projects: projectsModel,
           bookmarks: bookmarksModel,
@@ -298,9 +298,11 @@ struct ContentView: View {
       // (collections of items) so the two are visually distinct.
       Button { showNavigator.toggle() } label: { Image(systemName: "folder") }
         .help("Bookmarks")
-      Button { showProjects.toggle() } label: { Image(systemName: "rectangle.stack") }
-        .help("Projects")
-        .keyboardShortcut("p", modifiers: [.command, .shift])
+      if FeatureFlags.projectsAndFilters {
+        Button { showProjects.toggle() } label: { Image(systemName: "rectangle.stack") }
+          .help("Projects")
+          .keyboardShortcut("p", modifiers: [.command, .shift])
+      }
       Button {
         if showSearch { searchModel.clearMap() }
         showSearch.toggle()
