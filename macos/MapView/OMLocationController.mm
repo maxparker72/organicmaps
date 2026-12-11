@@ -1,5 +1,6 @@
 #import "OMLocationController.h"
 
+#import <AppKit/AppKit.h>
 #import <CoreLocation/CoreLocation.h>
 
 #include <CoreApi/Framework.h>
@@ -49,6 +50,12 @@ int constexpr kFollowZoomLevel = 16;
 
 - (void)followMyPosition
 {
+  auto const status = self.manager.authorizationStatus;
+  if (status == kCLAuthorizationStatusDenied || status == kCLAuthorizationStatusRestricted)
+  {
+    [self explainDeniedAccess];
+    return;
+  }
   if (!self.started)
   {
     self.started = YES;
@@ -57,8 +64,42 @@ int constexpr kFollowZoomLevel = 16;
   }
   // Snap to a street-level zoom around the user on the next fix.
   self.recenterOnNextFix = YES;
+  // While waiting for the first fix, another press would turn location off; keep waiting instead.
+  if (GetFramework().GetMyPositionMode() == location::PendingPosition)
+    return;
   // Advance Not following -> Follow -> Follow & rotate, like the iOS button.
   GetFramework().SwitchMyPositionNextMode();
+}
+
+- (void)stopWithError:(location::TLocationError)error
+{
+  [self.manager stopUpdatingLocation];
+  self.started = NO;
+  self.recenterOnNextFix = NO;
+  GetFramework().OnLocationError(error);
+}
+
+- (void)explainDeniedAccess
+{
+  NSAlert * alert = [[NSAlert alloc] init];
+  // The iOS strings, so the alert is translated.
+  alert.messageText = NSLocalizedString(@"location_services_disabled_header", @"");
+  alert.informativeText = NSLocalizedString(@"location_services_disabled_message", @"");
+  [alert addButtonWithTitle:NSLocalizedString(@"settings", @"")];
+  [alert addButtonWithTitle:NSLocalizedString(@"cancel", @"")];
+  if ([alert runModal] == NSAlertFirstButtonReturn)
+    [NSWorkspace.sharedWorkspace
+        openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices"]];
+}
+
+- (void)locationManagerDidChangeAuthorization:(CLLocationManager *)manager
+{
+  auto const status = manager.authorizationStatus;
+  if (self.started && (status == kCLAuthorizationStatusDenied || status == kCLAuthorizationStatusRestricted))
+  {
+    [self stopWithError:location::EDenied];
+    [self explainDeniedAccess];
+  }
 }
 
 - (void)locationManager:(CLLocationManager *)manager didUpdateLocations:(NSArray<CLLocation *> *)locations
@@ -90,7 +131,10 @@ int constexpr kFollowZoomLevel = 16;
 
 - (void)locationManager:(CLLocationManager *)manager didFailWithError:(NSError *)error
 {
-  // Permission denied or no fix yet; the my-position mode simply stays pending.
+  // kCLErrorLocationUnknown is transient (no fix yet); keep waiting. Denial is handled by
+  // locationManagerDidChangeAuthorization, which also explains it.
+  if (error.code == kCLErrorDenied)
+    [self stopWithError:location::EDenied];
 }
 
 @end
