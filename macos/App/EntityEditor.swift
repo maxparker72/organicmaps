@@ -9,7 +9,10 @@ enum EntityEditor {
 
   @discardableResult
   static func createList(_ name: String) -> MWMMarkGroupID {
-    manager.createCategory(withName: name)
+    let id = manager.createCategory(withName: name)
+    // An import running now must not mistake this list for one of its files.
+    MainActor.assumeIsolated { ImportCoordinator.shared.noteUserCreatedList(id) }  // engine calls are main-thread
+    return id
   }
 
   // MARK: - Bookmarks

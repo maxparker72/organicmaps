@@ -50,6 +50,8 @@ final class ImportCoordinator: NSObject, ObservableObject, BookmarksObserver {
   private var baselineCategoryIds: Set<MWMMarkGroupID> = []
   /// New category ids we've already applied destination ops to.
   private var attributedCategoryIds: Set<MWMMarkGroupID> = []
+  /// Batches submitted while one runs; each keeps its own options and starts when the previous ends.
+  private var queuedBatches: [(urls: [URL], options: Options)] = []
 
   private var manager: BookmarksManager { BookmarksManager.shared() }
 
@@ -103,19 +105,23 @@ final class ImportCoordinator: NSObject, ObservableObject, BookmarksObserver {
   // MARK: - Batch execution
 
   private func load(_ urls: [URL], with options: Options) {
-    if inProgress {
-      // Rare race: another batch already running. Stack these on top.
-      submittedCount += urls.count
-    } else {
-      self.options = options
-      baselineCategoryIds = Set(manager.sortedUserCategories().map(\.categoryId))
-      attributedCategoryIds = []
-      submittedCount = urls.count
-      callbackCount = 0
-      inProgress = true
-      (manager as any BookmarksObservable).add(self)
+    guard !inProgress else {
+      queuedBatches.append((urls, options))
+      return
     }
+    self.options = options
+    baselineCategoryIds = Set(manager.sortedUserCategories().map(\.categoryId))
+    attributedCategoryIds = []
+    submittedCount = urls.count
+    callbackCount = 0
+    inProgress = true
+    (manager as any BookmarksObservable).add(self)
     for url in urls { manager.loadBookmarkFile(url) }
+  }
+
+  /// A list the user creates while a batch runs is theirs, not an imported file's.
+  func noteUserCreatedList(_ id: MWMMarkGroupID) {
+    if inProgress { baselineCategoryIds.insert(id) }
   }
 
   // MARK: - BookmarksObserver
@@ -162,22 +168,13 @@ final class ImportCoordinator: NSObject, ObservableObject, BookmarksObserver {
     let trs = OMBookmarksHelper.trackIds(inCategory: groupId)
 
     if let tag = options.tag, !tag.isEmpty {
-      for n in bms {
-        let id = n.uint64Value
-        var existing = OMBookmarksHelper.tags(forBookmark: id)
-        if !existing.contains(where: { $0.caseInsensitiveCompare(tag) == .orderedSame }) {
-          existing.append(tag)
-          OMBookmarksHelper.setTags(existing, forBookmark: id)
-        }
+      func adding(_ existing: [String]) -> [String] {
+        existing.contains(where: { $0.caseInsensitiveCompare(tag) == .orderedSame }) ? existing : existing + [tag]
       }
-      for n in trs {
-        let id = n.uint64Value
-        var existing = OMBookmarksHelper.tags(forTrack: id)
-        if !existing.contains(where: { $0.caseInsensitiveCompare(tag) == .orderedSame }) {
-          existing.append(tag)
-          OMBookmarksHelper.setTags(existing, forTrack: id)
-        }
-      }
+      // One edit session for the whole file instead of one save per item.
+      OMBookmarksHelper.setTags(
+        bookmarks: Dictionary(uniqueKeysWithValues: bms.map { ($0, adding(OMBookmarksHelper.tags(forBookmark: $0.uint64Value))) }),
+        tracks: Dictionary(uniqueKeysWithValues: trs.map { ($0, adding(OMBookmarksHelper.tags(forTrack: $0.uint64Value))) }))
     }
 
     if let projectId = options.projectId, projectId != 0 {
@@ -204,6 +201,10 @@ final class ImportCoordinator: NSObject, ObservableObject, BookmarksObserver {
     (manager as any BookmarksObservable).remove(self)
     NotificationCenter.default.post(name: .omTagsChanged, object: nil)
     NotificationCenter.default.post(name: .omItemVisibilityChanged, object: nil)
+    if !queuedBatches.isEmpty {
+      let next = queuedBatches.removeFirst()
+      load(next.urls, with: next.options)
+    }
   }
 
   // MARK: - Folder expansion

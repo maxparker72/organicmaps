@@ -239,6 +239,43 @@ std::string JoinTagsArray(NSArray<NSString *> * tags)
   bookmark->SetData(data);
 }
 
++ (void)setTagsForBookmarks:(NSDictionary<NSNumber *, NSArray<NSString *> *> *)bookmarkTags
+                     tracks:(NSDictionary<NSNumber *, NSArray<NSString *> *> *)trackTags
+{
+  auto & bm = GetFramework().GetBookmarkManager();
+  auto session = bm.GetEditSession();
+  auto const apply = [](kml::Properties & properties, NSArray<NSString *> * tags) {
+    std::string const joined = JoinTagsArray(tags);
+    auto const it = properties.find(kTagsKey);
+    std::string const current = it != properties.end() ? it->second : std::string();
+    if (joined == current)
+      return false;
+    if (joined.empty())
+      properties.erase(kTagsKey);
+    else
+      properties[kTagsKey] = joined;
+    return true;
+  };
+  for (NSNumber * identifier in bookmarkTags)
+  {
+    Bookmark const * current = bm.GetBookmark(static_cast<kml::MarkId>(identifier.unsignedLongLongValue));
+    if (current == nullptr)
+      continue;
+    kml::BookmarkData data = current->GetData();
+    if (apply(data.m_properties, bookmarkTags[identifier]))
+      session.GetBookmarkForEdit(current->GetId())->SetData(data);
+  }
+  for (NSNumber * identifier in trackTags)
+  {
+    Track const * current = bm.GetTrack(static_cast<kml::TrackId>(identifier.unsignedLongLongValue));
+    if (current == nullptr)
+      continue;
+    kml::TrackData data = current->GetData();
+    if (apply(data.m_properties, trackTags[identifier]))
+      session.GetTrackForEdit(current->GetId())->SetData(data);
+  }
+}
+
 + (NSArray<NSString *> *)tagsForTrack:(MWMTrackID)trackId
 {
   Track const * track = GetFramework().GetBookmarkManager().GetTrack(static_cast<kml::TrackId>(trackId));

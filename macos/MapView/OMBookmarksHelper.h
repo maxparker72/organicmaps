@@ -55,6 +55,10 @@ NS_ASSUME_NONNULL_BEGIN
     NS_SWIFT_NAME(tags(forTrack:));
 + (void)setTags:(NSArray<NSString *> *)tags forTrack:(MWMTrackID)trackId
     NS_SWIFT_NAME(setTags(_:forTrack:));
+// Many items at once, in one edit session (one save per list); items whose tags don't change are not touched.
++ (void)setTagsForBookmarks:(NSDictionary<NSNumber *, NSArray<NSString *> *> *)bookmarkTags
+                     tracks:(NSDictionary<NSNumber *, NSArray<NSString *> *> *)trackTags
+    NS_SWIFT_NAME(setTags(bookmarks:tracks:));
 
 // Storage-region ancestor chain for an item, leaf-first (e.g.
 // [@"United States_California", @"United States"]). For tracks the chain is

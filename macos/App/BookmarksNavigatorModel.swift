@@ -88,7 +88,7 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
   func createList(_ name: String) {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return }
-    manager.createCategory(withName: trimmed)
+    EntityEditor.createList(trimmed)
     refresh()
   }
 
@@ -285,8 +285,9 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
   }
 
   private func applyTags(_ assignment: TagAssignment) {
-    for (id, tags) in assignment.bookmarks { OMBookmarksHelper.setTags(tags, forBookmark: id) }
-    for (id, tags) in assignment.tracks { OMBookmarksHelper.setTags(tags, forTrack: id) }
+    OMBookmarksHelper.setTags(
+      bookmarks: Dictionary(uniqueKeysWithValues: assignment.bookmarks.map { (NSNumber(value: $0.key), $0.value) }),
+      tracks: Dictionary(uniqueKeysWithValues: assignment.tracks.map { (NSNumber(value: $0.key), $0.value) }))
     NotificationCenter.default.post(name: .omTagsChanged, object: nil)
   }
 
