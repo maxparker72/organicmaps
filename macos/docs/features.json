@@ -39,22 +39,22 @@
       "category": "Map and navigation",
       "name": "Map rotation",
       "priority": "P1",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
-      "scope": "Trackpad twist rotates. Mouse: right-drag or Option-drag rotates.",
-      "accept": "Rotate the map with a mouse only, then reset with Orient North.",
-      "notes": "Only trackpad rotate works; mouse users can't rotate."
+      "scope": "Trackpad twist rotates. Mouse: Option-drag rotates (right-click is the context menu).",
+      "accept": "Rotate the map with Option-drag, then reset with Orient North (Cmd-Shift-N).",
+      "notes": "Option-drag added Dec 2026. Fast trackpad twists may still lose some rotation (R-B13)."
     },
     {
       "fid": "MAP-04",
       "category": "Map and navigation",
       "name": "Orient north",
       "priority": "P1",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
       "scope": "Menu item and shortcut (Cmd-Shift-N) reset rotation; clicking the compass does the same.",
       "accept": "Rotate, press the shortcut, map snaps north; click compass, same result.",
-      "notes": "Menu item has no shortcut; compass click unverified."
+      "notes": "Cmd-Shift-N added Dec 2026; compass click not verified."
     },
     {
       "fid": "MAP-05",
@@ -72,11 +72,11 @@
       "category": "Map and navigation",
       "name": "Map layers",
       "priority": "P0",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
       "scope": "Toolbar menu toggles subway, isolines, outdoor, hiking, cycling. Each has a View-menu shortcut.",
       "accept": "Toggle each layer from the menu and by shortcut; state matches in both places.",
-      "notes": "No keyboard shortcuts for layers."
+      "notes": "View > Map Layers with Option-Cmd-1 to 5 (Dec 2026)."
     },
     {
       "fid": "MAP-07",
@@ -116,11 +116,11 @@
       "category": "Map and navigation",
       "name": "Point on map (what's here)",
       "priority": "P1",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
       "scope": "Right-click anywhere opens a menu: What's here, Add bookmark, Route from/to/via, Copy coordinates.",
       "accept": "Right-click an empty spot and add it as a route stop.",
-      "notes": "Only reachable by press-and-hold; no context menu."
+      "notes": "Right-click or Control-click selects what's here (like a long press) and offers Add Bookmark, Route From/To, Add Stop, Copy Coordinates (Dec 2026). Acceptance check not run yet."
     },
     {
       "fid": "MAP-11",

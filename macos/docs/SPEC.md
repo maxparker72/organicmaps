@@ -15,7 +15,7 @@ Tasks, commits and tests refer to these IDs, for example `[macos] LIB-06: Keep i
 - **P0** needed for the first tester build, **P1** for beta, **P2** nice to have, **P3** later or never.
 - `R-B`, `R-S` and `R-E` references point to findings in REVIEW-2026-10.md.
 
-Status on 2026-12-11: 29 built, 25 partial, 8 missing, 0 planned, 5 dropped.
+Status on 2026-12-11: 33 built, 21 partial, 8 missing, 0 planned, 5 dropped.
 
 ## Map and navigation (MAP)
 
@@ -23,14 +23,14 @@ Status on 2026-12-11: 29 built, 25 partial, 8 missing, 0 planned, 5 dropped.
 |---|---|---|---|---|---|---|
 | MAP-01 | Metal map view | P0 | Partial | Map renders through drape's Metal backend in an NSView backed by CAMetalLayer, Retina-correct, survives resize and moving between displays. | Resize the window and drag it between a Retina and non-Retina display: the map stays sharp, with no blank frames or crashes. | Single main window and quit-on-close prevent the second engine and the use-after-free (7b587a6, R-B1). Still open: rendering isn't paused when hidden (R-B8); on-map widgets keep the old scale after a display change (R-B9); app-lifetime engine owner (T-054). |
 | MAP-02 | Pan and zoom | P0 | Built | Trackpad: two-finger scroll pans, pinch zooms. Mouse: wheel zooms around the cursor, click-drag pans. Cmd +/- zoom. | With a plain mouse, the wheel zooms in and out around the pointer. With a trackpad, two-finger scroll pans. | Mouse wheel zooms around the pointer (b4f7867); acceptance check not run yet. |
-| MAP-03 | Map rotation | P1 | Partial | Trackpad twist rotates. Mouse: right-drag or Option-drag rotates. | Rotate the map with a mouse only, then reset with Orient North. | Only trackpad rotate works; mouse users can't rotate. |
-| MAP-04 | Orient north | P1 | Partial | Menu item and shortcut (Cmd-Shift-N) reset rotation; clicking the compass does the same. | Rotate, press the shortcut, map snaps north; click compass, same result. | Menu item has no shortcut; compass click unverified. |
+| MAP-03 | Map rotation | P1 | Built | Trackpad twist rotates. Mouse: Option-drag rotates (right-click is the context menu). | Rotate the map with Option-drag, then reset with Orient North (Cmd-Shift-N). | Option-drag added Dec 2026. Fast trackpad twists may still lose some rotation (R-B13). |
+| MAP-04 | Orient north | P1 | Built | Menu item and shortcut (Cmd-Shift-N) reset rotation; clicking the compass does the same. | Rotate, press the shortcut, map snaps north; click compass, same result. | Cmd-Shift-N added Dec 2026; compass click not verified. |
 | MAP-05 | Scale ruler | P0 | Built | Engine ruler widget, respects measurement units. | Switch units in Settings: ruler changes between km and mi. |  |
-| MAP-06 | Map layers | P0 | Partial | Toolbar menu toggles subway, isolines, outdoor, hiking, cycling. Each has a View-menu shortcut. | Toggle each layer from the menu and by shortcut; state matches in both places. | No keyboard shortcuts for layers. |
+| MAP-06 | Map layers | P0 | Built | Toolbar menu toggles subway, isolines, outdoor, hiking, cycling. Each has a View-menu shortcut. | Toggle each layer from the menu and by shortcut; state matches in both places. | View > Map Layers with Option-Cmd-1 to 5 (Dec 2026). |
 | MAP-07 | 3D buildings | P2 | Built | Single toggle shared by toolbar and Settings. | Toggle in the toolbar, open Settings: the switch shows the same state. | Toolbar and Settings share one value (Dec 2026). |
 | MAP-08 | Map style and appearance | P1 | Partial | Map style (default/outdoors/vehicle) plus Light/Dark/System appearance; System follows macOS appearance changes live. | Set System, flip macOS to Dark: map switches to dark style without restart. | No System option; map ignores macOS appearance; Outdoor layer and style picker can conflict. |
 | MAP-09 | My location | P1 | Partial | CoreLocation position marker, follow mode, Cmd-L. Denied permission shows an explanation. | Deny location, press Cmd-L: a message explains how to enable it. | A denied permission leaves the engine stuck in pending-position mode with no message (R-B14). |
-| MAP-10 | Point on map (what's here) | P1 | Partial | Right-click anywhere opens a menu: What's here, Add bookmark, Route from/to/via, Copy coordinates. | Right-click an empty spot and add it as a route stop. | Only reachable by press-and-hold; no context menu. |
+| MAP-10 | Point on map (what's here) | P1 | Built | Right-click anywhere opens a menu: What's here, Add bookmark, Route from/to/via, Copy coordinates. | Right-click an empty spot and add it as a route stop. | Right-click or Control-click selects what's here (like a long press) and offers Add Bookmark, Route From/To, Add Stop, Copy Coordinates (Dec 2026). Acceptance check not run yet. |
 | MAP-11 | Perspective / 3D tilt | P3 | Dropped | Not offered on desktop. |  | Decision D-03. |
 
 ## Offline maps (DL)

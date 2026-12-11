@@ -1,4 +1,6 @@
 #import "OMMapView.h"
+#import "OMBookmarksHelper.h"
+#import "OMRoutingHelper.h"
 
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
@@ -8,6 +10,7 @@
 #include "iphone/Maps/Core/MapRendering/MetalContextFactory.h"
 
 #include "map/framework.hpp"
+#include "map/place_page_info.hpp"
 
 #include "drape_frontend/user_event_stream.hpp"
 #include "drape_frontend/gui/skin.hpp"
@@ -26,6 +29,9 @@
   drape_ptr<dp::GraphicsContextFactory> m_contextFactory;
   BOOL m_engineCreated;
   BOOL m_renderingPaused;
+  BOOL m_mouseRotating;
+  CGFloat m_rotateStartX;
+  double m_rotateStartAngle;
   std::atomic<double> m_mapAngle;
   std::unique_ptr<gui::Skin> m_guiSkin;
 }
@@ -244,9 +250,91 @@
   GetFramework().TouchEvent(touchEvent);
 }
 
-- (void)mouseDown:(NSEvent *)event { [self dispatchTouch:event type:df::TouchEvent::TOUCH_DOWN]; }
-- (void)mouseDragged:(NSEvent *)event { [self dispatchTouch:event type:df::TouchEvent::TOUCH_MOVE]; }
-- (void)mouseUp:(NSEvent *)event { [self dispatchTouch:event type:df::TouchEvent::TOUCH_UP]; }
+// Option-drag rotates with a mouse (a trackpad twist rotates too); a plain drag pans.
+- (void)mouseDown:(NSEvent *)event
+{
+  m_mouseRotating = (event.modifierFlags & NSEventModifierFlagOption) != 0 && m_engineCreated;
+  if (m_mouseRotating)
+  {
+    m_rotateStartX = [self convertPoint:event.locationInWindow fromView:nil].x;
+    m_rotateStartAngle = m_mapAngle.load();
+    return;
+  }
+  [self dispatchTouch:event type:df::TouchEvent::TOUCH_DOWN];
+}
+
+- (void)mouseDragged:(NSEvent *)event
+{
+  if (m_mouseRotating)
+  {
+    // A full turn for about 600 points of horizontal drag.
+    double const dx = [self convertPoint:event.locationInWindow fromView:nil].x - m_rotateStartX;
+    GetFramework().Rotate(m_rotateStartAngle + dx * (2 * M_PI / 600.0), false /* isAnim */);
+    return;
+  }
+  [self dispatchTouch:event type:df::TouchEvent::TOUCH_MOVE];
+}
+
+- (void)mouseUp:(NSEvent *)event
+{
+  if (m_mouseRotating)
+  {
+    m_mouseRotating = NO;
+    return;
+  }
+  [self dispatchTouch:event type:df::TouchEvent::TOUCH_UP];
+}
+
+#pragma mark - Context menu
+
+// Right-click (or Control-click): select what's here, like a long press, and offer the common actions.
+// The info pane opens for the selection too; the actions work on that place.
+- (NSMenu *)menuForEvent:(NSEvent *)event
+{
+  if (!m_engineCreated)
+    return nil;
+  place_page::BuildInfo info;
+  info.m_source = place_page::BuildInfo::Source::User;
+  info.m_mercator = GetFramework().PtoG([self enginePointForEvent:event]);
+  info.m_isLongTap = true;
+  GetFramework().BuildAndSetPlacePageInfo(info);
+  if (!GetFramework().HasPlacePageInfo())
+    return nil;
+
+  NSMenu * menu = [[NSMenu alloc] initWithTitle:@""];
+  auto const add = [&](NSString * title, SEL action) {
+    NSMenuItem * item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
+    item.target = self;
+  };
+  add(@"Add Bookmark", @selector(contextAddBookmark:));
+  [menu addItem:NSMenuItem.separatorItem];
+  add(@"Route From Here", @selector(contextRouteFrom:));
+  add(@"Add Stop", @selector(contextAddStop:));
+  add(@"Route To Here", @selector(contextRouteTo:));
+  [menu addItem:NSMenuItem.separatorItem];
+  add(@"Copy Coordinates", @selector(contextCopyCoordinates:));
+  return menu;
+}
+
+- (void)contextAddBookmark:(id)sender
+{
+  [OMBookmarksHelper addBookmarkForCurrentPlace];
+  [NSNotificationCenter.defaultCenter postNotificationName:@"omBookmarkItemsChanged" object:nil];
+}
+
+- (void)contextRouteFrom:(id)sender { [OMRoutingHelper setStartForCurrentPlace]; }
+- (void)contextAddStop:(id)sender { [OMRoutingHelper addStopBeforeFinishForCurrentPlace]; }
+- (void)contextRouteTo:(id)sender { [OMRoutingHelper setFinishForCurrentPlace]; }
+
+- (void)contextCopyCoordinates:(id)sender
+{
+  if (!GetFramework().HasPlacePageInfo())
+    return;
+  auto const ll = GetFramework().GetCurrentPlacePageInfo().GetLatLon();
+  [NSPasteboard.generalPasteboard clearContents];
+  [NSPasteboard.generalPasteboard setString:[NSString stringWithFormat:@"%.6f, %.6f", ll.m_lat, ll.m_lon]
+                                    forType:NSPasteboardTypeString];
+}
 
 - (void)scrollWheel:(NSEvent *)event
 {
