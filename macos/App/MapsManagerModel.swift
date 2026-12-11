@@ -58,6 +58,7 @@ final class MapsManagerModel: NSObject, ObservableObject, OMMapsManagerDelegate 
 
   func download(_ node: MapNode) { manager.download(node.id) }
   func update(_ node: MapNode) { manager.update(node.id) }
+  func retry(_ node: MapNode) { manager.retry(node.id) }
   func delete(_ node: MapNode) { manager.deleteCountry(node.id) }
   func cancel(_ node: MapNode) { manager.cancel(node.id) }
 

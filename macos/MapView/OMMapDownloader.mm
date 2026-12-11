@@ -79,7 +79,8 @@ OMDownloadStatus ToDownloadStatus(storage::NodeStatus s)
     GetFramework().GetStorage().GetNodeAttrs(cid, attrs);
     status = ToDownloadStatus(attrs.m_status);
     name = @(attrs.m_nodeLocalName.c_str());
-    sizeBytes = attrs.m_mwmSize;
+    // What this action downloads (map or diff plus missing terrain), not the size on disk.
+    sizeBytes = attrs.m_downloadSize;
   }
 
   __weak OMMapDownloader * weakSelf = self;
@@ -99,8 +100,16 @@ OMDownloadStatus ToDownloadStatus(storage::NodeStatus s)
 - (void)downloadCountry:(NSString *)countryId
 {
   storage::CountryId const cid = countryId.UTF8String;
-  if (storage::IsCountryIdValid(cid))
-    GetFramework().GetStorage().DownloadNode(cid);
+  if (!storage::IsCountryIdValid(cid))
+    return;
+  auto & storage = GetFramework().GetStorage();
+  storage::NodeAttrs attrs;
+  storage.GetNodeAttrs(cid, attrs);
+  // UpdateNode handles diffs, old files and out-of-date terrain; DownloadNode skips maps already on disk.
+  if (attrs.m_status == storage::NodeStatus::OnDiskOutOfDate)
+    storage.UpdateNode(cid);
+  else
+    storage.DownloadNode(cid);
 }
 
 - (void)cancelCountry:(NSString *)countryId

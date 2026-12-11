@@ -151,7 +151,7 @@
       "priority": "P0",
       "status": "done",
       "test": "untested",
-      "scope": "Banner when the viewport is over an undownloaded region; Shift-Return downloads.",
+      "scope": "Banner when the viewport is over an undownloaded or outdated region; Cmd-Return downloads or updates, with Cancel while it runs.",
       "accept": "Pan to an undownloaded country: banner appears with size; download completes and map fills in.",
       "notes": ""
     },

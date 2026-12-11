@@ -351,13 +351,13 @@ private struct DownloadBanner: View {
     case .notDownloaded, .onDiskOutOfDate:
       Button(action: model.download) { promptCard }
         .buttonStyle(.plain)
-        .keyboardShortcut(.return, modifiers: .shift)
+        .keyboardShortcut(.return, modifiers: .command)
     case .downloading, .inQueue:
       progressCard
     case .error:
       Button(action: model.retry) { retryCard }
         .buttonStyle(.plain)
-        .keyboardShortcut(.return, modifiers: .shift)
+        .keyboardShortcut(.return, modifiers: .command)
     case .none, .onDisk:
       EmptyView()
     @unknown default:
@@ -368,7 +368,7 @@ private struct DownloadBanner: View {
   private var promptCard: some View {
     watermarkCard {
       VStack(spacing: 4) {
-        Text("Press ⇧⏎ to \(verb) \(model.name)").font(.headline)
+        Text("Press ⌘⏎ to \(verb) \(model.name)").font(.headline)
         Text(sizeString).font(.caption).foregroundStyle(.secondary)
       }
     }
@@ -382,8 +382,11 @@ private struct DownloadBanner: View {
         ProgressView(value: model.progressFraction)
           .progressViewStyle(.linear)
           .frame(width: 260)
-        Text("\(Int(model.progressFraction * 100))%")
-          .font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: 12) {
+          Text("\(Int(model.progressFraction * 100))%")
+            .font(.caption).foregroundStyle(.secondary)
+          Button("Cancel", action: model.cancel).controlSize(.small)
+        }
       }
     }
   }
@@ -392,7 +395,7 @@ private struct DownloadBanner: View {
     watermarkCard {
       VStack(spacing: 4) {
         Text("Couldn't download \(model.name)").font(.headline)
-        Text("Press ⇧⏎ to retry").font(.caption).foregroundStyle(.secondary)
+        Text("Press ⌘⏎ to retry").font(.caption).foregroundStyle(.secondary)
       }
     }
   }

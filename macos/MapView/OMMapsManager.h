@@ -42,6 +42,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)download:(NSString *)countryId;
 - (void)update:(NSString *)countryId;
+- (void)retry:(NSString *)countryId;
 - (void)deleteCountry:(NSString *)countryId;
 - (void)cancel:(NSString *)countryId;
 

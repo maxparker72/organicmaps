@@ -38,7 +38,7 @@ Status on 2026-12-10: 26 built, 28 partial, 10 missing, 0 planned, 3 dropped.
 | ID | Feature | Pri | Built | Behaviour | Acceptance check | Known gaps |
 |---|---|---|---|---|---|---|
 | DL-01 | Maps manager | P0 | Built | Download Maps window (Shift-Cmd-D): region tree, search, sizes, download/update/delete/cancel/retry. | Download a small country, cancel one mid-way, retry it, delete it. |  |
-| DL-02 | On-demand download prompt | P0 | Built | Banner when the viewport is over an undownloaded region; Shift-Return downloads. | Pan to an undownloaded country: banner appears with size; download completes and map fills in. |  |
+| DL-02 | On-demand download prompt | P0 | Built | Banner when the viewport is over an undownloaded or outdated region; Cmd-Return downloads or updates, with Cancel while it runs. | Pan to an undownloaded country: banner appears with size; download completes and map fills in. |  |
 | DL-03 | Downloaded maps cleanup | P2 | Built | Downloaded tab with count and total size; delete per region. | Delete a downloaded region from the Downloaded tab; total size updates. | No multi-select delete. |
 | DL-04 | Map data updates | P1 | Partial | Shows when a newer map version is available and updates all in one action. | With outdated maps, Update All downloads new versions and the old ones are removed. | Per-region update exists; no Update All or version notice verified. |
 

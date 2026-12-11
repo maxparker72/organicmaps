@@ -162,7 +162,14 @@ OMCountryNode * MakeNode(storage::Storage const & storage, storage::CountryId co
 {
   storage::CountryId const cid = countryId.UTF8String;
   if (storage::IsCountryIdValid(cid))
-    GetFramework().GetStorage().DownloadNode(cid, true /* isUpdate */);
+    GetFramework().GetStorage().UpdateNode(cid);
+}
+
+- (void)retry:(NSString *)countryId
+{
+  storage::CountryId const cid = countryId.UTF8String;
+  if (storage::IsCountryIdValid(cid))
+    GetFramework().GetStorage().RetryDownloadNode(cid);
 }
 
 - (void)deleteCountry:(NSString *)countryId

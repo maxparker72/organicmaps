@@ -183,7 +183,7 @@ private struct NodeActionButton: View {
       Button(role: .cancel) { model.cancel(node) } label: { Image(systemName: "xmark.circle") }
         .help("Cancel")
     case .error:
-      Button("Retry") { model.download(node) }
+      Button("Retry") { model.retry(node) }
     case .none:
       EmptyView()
     @unknown default:
