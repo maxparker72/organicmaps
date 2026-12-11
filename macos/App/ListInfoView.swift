@@ -118,6 +118,7 @@ private struct ListEditView: View {
 
   @State private var name = ""
   @State private var details = ""
+  @State private var confirmDelete = false
 
   var body: some View {
     ScrollView {
@@ -129,10 +130,15 @@ private struct ListEditView: View {
         }
         Divider()
         HStack {
-          Button("Delete List", role: .destructive) {
-            EntityEditor.deleteList(listId)
-            onDelete()
-          }
+          Button("Delete List…", role: .destructive) { confirmDelete = true }
+            .confirmationDialog(NSLocalizedString("delete_list", comment: ""), isPresented: $confirmDelete) {
+              Button(NSLocalizedString("delete", comment: ""), role: .destructive) {
+                EntityEditor.deleteList(listId)
+                onDelete()
+              }
+            } message: {
+              Text("“\(name)” and everything in it")
+            }
           Spacer()
           Button("Cancel", action: onCancel)
           Button("Save") {

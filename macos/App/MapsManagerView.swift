@@ -167,12 +167,18 @@ private struct MapNodeRow: View {
 private struct NodeActionButton: View {
   @ObservedObject var node: MapNode
   let model: MapsManagerModel
+  @State private var confirmDelete = false
 
   var body: some View {
     switch node.status {
     case .onDisk:
-      Button { model.delete(node) } label: { Image(systemName: "trash") }
+      Button { confirmDelete = true } label: { Image(systemName: "trash") }
         .help("Remove downloaded map")
+        .confirmationDialog(NSLocalizedString("downloader_delete_map", comment: ""), isPresented: $confirmDelete) {
+          Button(NSLocalizedString("delete", comment: ""), role: .destructive) { model.delete(node) }
+        } message: {
+          Text("\(node.name). \(NSLocalizedString("downloader_delete_map_dialog", comment: ""))")
+        }
     case .onDiskOutOfDate:
       Button("Update") { model.update(node) }
         .help("Update to the latest map data")

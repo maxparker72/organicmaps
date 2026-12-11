@@ -56,6 +56,7 @@ struct NavigatorView: View {
 
   @State private var expanded: Set<MWMMarkGroupID> = []
   @State private var showNewList = false
+  @State private var listToDelete: BookmarkGroup?
   @State private var newListName = ""
   @State private var searchText = ""
   @State private var listSort: ListSort = .dateAdded
@@ -111,6 +112,14 @@ struct NavigatorView: View {
       TextField("Name", text: $newListName)
       Button("Create") { model.createList(newListName); newListName = "" }
       Button("Cancel", role: .cancel) { newListName = "" }
+    }
+    // A list takes all its bookmarks and tracks with it, so ask first, as iOS does.
+    .confirmationDialog(NSLocalizedString("delete_list", comment: ""),
+                        isPresented: Binding(get: { listToDelete != nil }, set: { if !$0 { listToDelete = nil } }),
+                        presenting: listToDelete) { list in
+      Button(NSLocalizedString("delete", comment: ""), role: .destructive) { model.deleteList(list.categoryId) }
+    } message: { list in
+      Text("“\(list.title)” and its \(list.bookmarksCount + list.trackCount) items")
     }
   }
 
@@ -365,10 +374,10 @@ struct NavigatorView: View {
       .buttonStyle(.borderless)
     }
     .contextMenu {
-      Button("Delete List", role: .destructive) { model.deleteList(list.categoryId) }
+      Button("Delete List…", role: .destructive) { listToDelete = list }
     }
     .swipeActions(edge: .trailing) {
-      Button(role: .destructive) { model.deleteList(list.categoryId) } label: { Label("Delete", systemImage: "trash") }
+      Button(role: .destructive) { listToDelete = list } label: { Label("Delete", systemImage: "trash") }
     }
   }
 
