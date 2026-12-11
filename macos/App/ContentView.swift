@@ -121,6 +121,13 @@ struct ContentView: View {
             FrameworkHelper.deactivateMapSelection()
           }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .omToggleSearch)) { _ in
+          if showSearch { searchModel.clearMap() }
+          showSearch.toggle()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .omToggleInfoPane)) { _ in
+          if hasInfo { paneHidden.toggle() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .omFindInLibrary)) { _ in
           // Show the navigator (if hidden) and bump the focus counter so the
           // navigator's search field gains keyboard focus on the next runloop.
@@ -308,13 +315,12 @@ struct ContentView: View {
         showSearch.toggle()
       } label: { Image(systemName: "magnifyingglass") }
         .help("Search")
-        .keyboardShortcut("f", modifiers: .command)
     }
     ToolbarItemGroup(placement: .automatic) {
       Menu {
         Section("Layers") {
           Toggle("Subway", isOn: Binding(get: { layersModel.subway }, set: layersModel.setSubway))
-          Toggle("Isolines", isOn: Binding(get: { layersModel.isolines }, set: layersModel.setIsolines))
+          Toggle("Contour lines", isOn: Binding(get: { layersModel.isolines }, set: layersModel.setIsolines))
           Toggle("Outdoor", isOn: Binding(get: { layersModel.outdoor }, set: layersModel.setOutdoor))
           Toggle("Hiking", isOn: Binding(get: { layersModel.hiking }, set: layersModel.setHiking))
           Toggle("Cycling", isOn: Binding(get: { layersModel.cycling }, set: layersModel.setCycling))
@@ -335,7 +341,6 @@ struct ContentView: View {
         .help("Orient north")
       Button { paneHidden.toggle() } label: { Image(systemName: "info.circle") }
         .help(paneHidden ? "Show info pane" : "Hide info pane")
-        .keyboardShortcut("i", modifiers: .command)
         .disabled(!hasInfo)
     }
   }

@@ -12,11 +12,16 @@ extension Notification.Name {
   /// navigator selection with those ids so the user can run bulk ops
   /// against the filter result.
   static let omSelectMatchingFilter = Notification.Name("omSelectMatchingFilter")
+  /// Posted by the View menu's Search and Info Pane commands; ContentView toggles them, so the
+  /// shortcuts work even when the toolbar is hidden.
+  static let omToggleSearch = Notification.Name("omToggleSearch")
+  static let omToggleInfoPane = Notification.Name("omToggleInfoPane")
 }
 
 @main
 struct MapoApp: App {
   @Environment(\.openWindow) private var openWindow
+  @StateObject private var layers = LayersModel()
 
   init() {
     // Touching CoreApi's Logger installs its hooks, so engine logs reach the
@@ -72,13 +77,32 @@ struct MapoApp: App {
       }
       // Map controls live in the menu bar / shortcuts to keep the map clean.
       CommandGroup(after: .sidebar) {
+        Button("Search") { NotificationCenter.default.post(name: .omToggleSearch, object: nil) }
+          .keyboardShortcut("f", modifiers: .command)
+        Button("Info Pane") { NotificationCenter.default.post(name: .omToggleInfoPane, object: nil) }
+          .keyboardShortcut("i", modifiers: .command)
+        Divider()
+        // "=" so Cmd-= works on keyboards where + needs Shift; the menu shows it as Cmd-=.
         Button("Zoom In") { OMMapControls.zoomIn() }
-          .keyboardShortcut("+", modifiers: .command)
+          .keyboardShortcut("=", modifiers: .command)
         Button("Zoom Out") { OMMapControls.zoomOut() }
           .keyboardShortcut("-", modifiers: .command)
         Button("My Location") { OMLocationController.followMyPosition() }
           .keyboardShortcut("l", modifiers: .command)
         Button("Orient North") { OMMapControls.rotateToNorth() }
+          .keyboardShortcut("n", modifiers: [.command, .shift])
+        Menu("Map Layers") {
+          Toggle("Subway", isOn: Binding(get: { layers.subway }, set: layers.setSubway))
+            .keyboardShortcut("1", modifiers: [.command, .option])
+          Toggle("Contour Lines", isOn: Binding(get: { layers.isolines }, set: layers.setIsolines))
+            .keyboardShortcut("2", modifiers: [.command, .option])
+          Toggle("Outdoor", isOn: Binding(get: { layers.outdoor }, set: layers.setOutdoor))
+            .keyboardShortcut("3", modifiers: [.command, .option])
+          Toggle("Hiking", isOn: Binding(get: { layers.hiking }, set: layers.setHiking))
+            .keyboardShortcut("4", modifiers: [.command, .option])
+          Toggle("Cycling", isOn: Binding(get: { layers.cycling }, set: layers.setCycling))
+            .keyboardShortcut("5", modifiers: [.command, .option])
+        }
         Divider()
         Button("Quick Look") {
           NotificationCenter.default.post(name: .omToggleQuickLook, object: nil)
