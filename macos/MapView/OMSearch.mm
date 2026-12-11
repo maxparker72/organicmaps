@@ -209,9 +209,14 @@ OMSearchResult * Wrap(search::Result const & r, NSUInteger index)
     return;
   _pinsLive = pinsLive;
   if (pinsLive)
+  {
     [self startViewportSearch];
+  }
   else
-    GetFramework().ClearViewportSearchResults();
+  {
+    // Also drops the viewport intent; clearing the results alone lets the next pan bring the pins back.
+    GetFramework().GetSearchAPI().CancelSearch(search::Mode::Viewport);
+  }
 }
 
 - (void)refillPins
