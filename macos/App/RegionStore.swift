@@ -47,6 +47,6 @@ final class RegionStore: NSObject, ObservableObject, BookmarksObserver {
   func onBookmarksLoadFinished() { refresh() }
   func onBookmarksFileLoadSuccess() { refresh() }
   func onBookmarksCategoryDeleted(_ groupId: MWMMarkGroupID) { refresh() }
-  func onBookmarkDeleted(_ bookmarkId: MWMMarkID) { refresh() }
-  func onTrackDeleted(_ trackId: MWMTrackID) { refresh() }
+  func onBookmarksDeleted(_ bookmarkIds: [NSNumber]) { refresh() }
+  func onTracksDeleted(_ trackIds: [NSNumber]) { refresh() }
 }

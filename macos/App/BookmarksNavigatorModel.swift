@@ -114,9 +114,9 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
 
   // MARK: - Delete / move
 
-  func deleteBookmark(_ id: MWMMarkID) { manager.deleteBookmark(id); refresh() }
-  func deleteTrack(_ id: MWMTrackID) { manager.deleteTrack(id); refresh() }
-  func deleteList(_ id: MWMMarkGroupID) { manager.deleteCategory(id); refresh() }
+  func deleteBookmark(_ id: MWMMarkID) { deleteItems(bookmarkIds: [NSNumber(value: id)], trackIds: []) }
+  func deleteTrack(_ id: MWMTrackID) { deleteItems(bookmarkIds: [], trackIds: [NSNumber(value: id)]) }
+  func deleteList(_ id: MWMMarkGroupID) { EntityEditor.deleteList(id); refresh() }
   func moveBookmark(_ id: MWMMarkID, to group: MWMMarkGroupID) {
     manager.move(bookmarks: [NSNumber(value: id)], tracks: [], toGroupId: group)
     refresh()
@@ -130,8 +130,8 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
 
   /// Delete the union of selected bookmarks and tracks in one edit session.
   func deleteItems(bookmarkIds: [NSNumber], trackIds: [NSNumber]) {
-    if !bookmarkIds.isEmpty { OMBookmarksHelper.deleteBookmarks(bookmarkIds) }
-    if !trackIds.isEmpty { OMBookmarksHelper.deleteTracks(trackIds) }
+    // Framework::DeleteBookmarksAndTracks also closes a place page that shows a deleted item.
+    manager.delete(bookmarks: bookmarkIds, tracks: trackIds)
     refresh()
   }
 
@@ -237,20 +237,20 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
 
   private func captureMoveAssignment(bookmarkIds: [MWMMarkID], trackIds: [MWMTrackID]) -> MoveAssignment {
     var bm: [MWMMarkID: MWMMarkGroupID] = [:]
-    for id in bookmarkIds { bm[id] = manager.category(forBookmarkId: id).categoryId }
+    for id in bookmarkIds where manager.hasBookmark(id) { bm[id] = manager.category(forBookmarkId: id).categoryId }
     var tr: [MWMTrackID: MWMMarkGroupID] = [:]
-    for id in trackIds { tr[id] = manager.category(forTrackId: id).categoryId }
+    for id in trackIds where manager.hasTrack(id) { tr[id] = manager.category(forTrackId: id).categoryId }
     return MoveAssignment(bookmarks: bm, tracks: tr)
   }
 
   private func captureColorAssignment(bookmarkIds: [MWMMarkID], trackIds: [MWMTrackID]) -> ColorAssignment {
     var bm: [MWMMarkID: BookmarkColor] = [:]
-    for id in bookmarkIds { bm[id] = BookmarkColor.closest(to: manager.bookmark(withId: id).bookmarkColor) }
+    for id in bookmarkIds where manager.hasBookmark(id) { bm[id] = BookmarkColor.closest(to: manager.bookmark(withId: id).bookmarkColor) }
     var tr: [MWMTrackID: BookmarkColor] = [:]
     // Colors may not match the palette exactly; snap to the nearest palette
     // entry for the undo. Round-trip loss is the
     // cost of staying inside the BookmarkColor bulk-bridge.
-    for id in trackIds {
+    for id in trackIds where manager.hasTrack(id) {
       tr[id] = BookmarkColor.closest(to: manager.track(withId: id).trackColor)
     }
     return ColorAssignment(bookmarks: bm, tracks: tr)
@@ -358,6 +358,6 @@ final class BookmarksNavigatorModel: NSObject, ObservableObject, BookmarksObserv
   func onBookmarksLoadFinished() { refresh() }
   func onBookmarksFileLoadSuccess() { refresh() }
   func onBookmarksCategoryDeleted(_ groupId: MWMMarkGroupID) { refresh() }
-  func onBookmarkDeleted(_ bookmarkId: MWMMarkID) { refresh() }
-  func onTrackDeleted(_ trackId: MWMTrackID) { refresh() }
+  func onBookmarksDeleted(_ bookmarkIds: [NSNumber]) { refresh() }
+  func onTracksDeleted(_ trackIds: [NSNumber]) { refresh() }
 }

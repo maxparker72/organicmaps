@@ -18,8 +18,17 @@ enum NavSelection: Hashable, Identifiable {
 /// inspector. When 2+ items are selected, ContentView swaps the right pane
 /// to MultiSelectionInspectorView and tells the engine to deactivate its
 /// own selection so the two don't fight for the pane.
-final class NavigatorSelectionModel: ObservableObject {
+final class NavigatorSelectionModel: NSObject, ObservableObject, BookmarksObserver {
   @Published private(set) var selection: Set<NavSelection> = []
+
+  override init() {
+    super.init()
+    (BookmarksManager.shared() as any BookmarksObservable).add(self)
+  }
+
+  deinit {
+    (BookmarksManager.shared() as any BookmarksObservable).remove(self)
+  }
 
   /// Flipped to true by any bulk-delete trigger (inspector button, tree
   /// context menu, table context menu). ContentView observes and shows the
@@ -69,6 +78,20 @@ final class NavigatorSelectionModel: ObservableObject {
     anchor = nil
   }
 
+  /// Drops items that no longer exist, so no action runs on a deleted id.
+  func prune() {
+    let manager = BookmarksManager.shared()
+    let kept = selection.filter {
+      switch $0 {
+      case .bookmark(let id): return manager.hasBookmark(id)
+      case .track(let id): return manager.hasTrack(id)
+      }
+    }
+    guard kept != selection else { return }
+    selection = kept
+    if let anchor, !kept.contains(anchor) { self.anchor = kept.first }
+  }
+
   /// Bulk replace the entire set — used by SwiftUI Table's selection binding,
   /// which exposes its own Set<RowID> and expects a setter on the source of
   /// truth.
@@ -92,4 +115,11 @@ final class NavigatorSelectionModel: ObservableObject {
   }
   var bookmarkNSNumbers: [NSNumber] { bookmarkIds.map { NSNumber(value: $0) } }
   var trackNSNumbers: [NSNumber] { trackIds.map { NSNumber(value: $0) } }
+
+  // MARK: - BookmarksObserver
+
+  func onBookmarksLoadFinished() { prune() }
+  func onBookmarksCategoryDeleted(_ groupId: MWMMarkGroupID) { prune() }
+  func onBookmarksDeleted(_ bookmarkIds: [NSNumber]) { prune() }
+  func onTracksDeleted(_ trackIds: [NSNumber]) { prune() }
 }

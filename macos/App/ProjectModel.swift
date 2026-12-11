@@ -267,6 +267,6 @@ final class ProjectModel: NSObject, ObservableObject, BookmarksObserver {
   func onBookmarksLoadFinished() { refresh() }
   func onBookmarksFileLoadSuccess() { refresh() }
   func onBookmarksCategoryDeleted(_ groupId: MWMMarkGroupID) { refresh() }
-  func onBookmarkDeleted(_ bookmarkId: MWMMarkID) { objectWillChange.send() }
-  func onTrackDeleted(_ trackId: MWMTrackID) { objectWillChange.send() }
+  func onBookmarksDeleted(_ bookmarkIds: [NSNumber]) { objectWillChange.send() }
+  func onTracksDeleted(_ trackIds: [NSNumber]) { objectWillChange.send() }
 }

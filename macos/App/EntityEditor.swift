@@ -24,7 +24,7 @@ enum EntityEditor {
     manager.updateBookmark(id, setGroupId: group, title: title, color: color, description: description)
   }
 
-  static func deleteBookmark(_ id: MWMMarkID) { manager.deleteBookmark(id) }
+  static func deleteBookmark(_ id: MWMMarkID) { manager.delete(bookmarks: [NSNumber(value: id)], tracks: []) }
 
   // MARK: - Tracks
 
@@ -38,7 +38,7 @@ enum EntityEditor {
     manager.updateTrack(id, setGroupId: group, color: color, title: title, description: description)
   }
 
-  static func deleteTrack(_ id: MWMTrackID) { manager.deleteTrack(id) }
+  static func deleteTrack(_ id: MWMTrackID) { manager.delete(bookmarks: [], tracks: [NSNumber(value: id)]) }
 
   // MARK: - Lists
 
@@ -50,5 +50,9 @@ enum EntityEditor {
     manager.setCategory(id, description: description)
   }
 
-  static func deleteList(_ id: MWMMarkGroupID) { manager.deleteCategory(id) }
+  static func deleteList(_ id: MWMMarkGroupID) {
+    // The place page may show an item from this list; close it so nothing edits a deleted item.
+    FrameworkHelper.deactivateMapSelection()
+    manager.deleteCategory(id)
+  }
 }
