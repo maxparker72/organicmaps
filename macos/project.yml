@@ -118,7 +118,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The only place the version lives. Date-based like upstream, because the engine sends it to the
         # map servers (X-OM-AppVersion). Core/PlatformVersion.mm reads it from Info.plist.
-        MARKETING_VERSION: "2026.12.10"
+        MARKETING_VERSION: "2026.12.11"
         CURRENT_PROJECT_VERSION: "1"
         SDKROOT: macosx
         SUPPORTED_PLATFORMS: macosx
