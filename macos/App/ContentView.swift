@@ -21,7 +21,7 @@ struct ContentView: View {
   @StateObject private var tagStore = TagStore()
   @ObservedObject private var importCoordinator = ImportCoordinator.shared
 
-  @State private var buildings3D: Bool = OMPreferences.buildings3D()
+  @ObservedObject private var preferences = PreferencesModel.shared
   @State private var focusLibrarySearchRequest: Int = 0
   @State private var navigatorViewMode: NavigatorViewMode = NavigatorViewMode.loadPersisted()
   @State private var quickLookItem: NavSelection?
@@ -326,9 +326,7 @@ struct ContentView: View {
           Toggle("Cycling", isOn: Binding(get: { layersModel.cycling }, set: layersModel.setCycling))
         }
         Section("3D") {
-          Toggle("3D buildings", isOn: Binding(
-            get: { buildings3D },
-            set: { v in buildings3D = v; OMPreferences.setBuildings3D(v) }))
+          Toggle("3D buildings", isOn: $preferences.buildings3D)
         }
       } label: {
         Image(systemName: "square.3.layers.3d")

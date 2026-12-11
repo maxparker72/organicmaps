@@ -15,7 +15,7 @@ Tasks, commits and tests refer to these IDs, for example `[macos] LIB-06: Keep i
 - **P0** needed for the first tester build, **P1** for beta, **P2** nice to have, **P3** later or never.
 - `R-B`, `R-S` and `R-E` references point to findings in REVIEW-2026-10.md.
 
-Status on 2026-12-11: 27 built, 27 partial, 8 missing, 0 planned, 5 dropped.
+Status on 2026-12-11: 29 built, 25 partial, 8 missing, 0 planned, 5 dropped.
 
 ## Map and navigation (MAP)
 
@@ -27,7 +27,7 @@ Status on 2026-12-11: 27 built, 27 partial, 8 missing, 0 planned, 5 dropped.
 | MAP-04 | Orient north | P1 | Partial | Menu item and shortcut (Cmd-Shift-N) reset rotation; clicking the compass does the same. | Rotate, press the shortcut, map snaps north; click compass, same result. | Menu item has no shortcut; compass click unverified. |
 | MAP-05 | Scale ruler | P0 | Built | Engine ruler widget, respects measurement units. | Switch units in Settings: ruler changes between km and mi. |  |
 | MAP-06 | Map layers | P0 | Partial | Toolbar menu toggles subway, isolines, outdoor, hiking, cycling. Each has a View-menu shortcut. | Toggle each layer from the menu and by shortcut; state matches in both places. | No keyboard shortcuts for layers. |
-| MAP-07 | 3D buildings | P2 | Partial | Single toggle shared by toolbar and Settings. | Toggle in the toolbar, open Settings: the switch shows the same state. | Toolbar and Settings keep separate state and can disagree. |
+| MAP-07 | 3D buildings | P2 | Built | Single toggle shared by toolbar and Settings. | Toggle in the toolbar, open Settings: the switch shows the same state. | Toolbar and Settings share one value (Dec 2026). |
 | MAP-08 | Map style and appearance | P1 | Partial | Map style (default/outdoors/vehicle) plus Light/Dark/System appearance; System follows macOS appearance changes live. | Set System, flip macOS to Dark: map switches to dark style without restart. | No System option; map ignores macOS appearance; Outdoor layer and style picker can conflict. |
 | MAP-09 | My location | P1 | Partial | CoreLocation position marker, follow mode, Cmd-L. Denied permission shows an explanation. | Deny location, press Cmd-L: a message explains how to enable it. | A denied permission leaves the engine stuck in pending-position mode with no message (R-B14). |
 | MAP-10 | Point on map (what's here) | P1 | Partial | Right-click anywhere opens a menu: What's here, Add bookmark, Route from/to/via, Copy coordinates. | Right-click an empty spot and add it as a route stop. | Only reachable by press-and-hold; no context menu. |
@@ -69,7 +69,7 @@ Status on 2026-12-11: 27 built, 27 partial, 8 missing, 0 planned, 5 dropped.
 | RTE-01 | Route planner | P0 | Built | Planner panel with start/stops/end, drag to reorder, remove, distance and time. | Add start, two stops and end; reorder stops; the route rebuilds. | Stop reordering fixed (5a65322); acceptance check not run yet. |
 | RTE-02 | Routing profiles | P0 | Built | Car, walk, bike, transit, ruler. | Switch profile on the same points: route and time change. | Transit depends on transit data in the maps; untested. |
 | RTE-03 | Avoid options | P1 | Built | Tolls, motorways, ferries, unpaved. | Enable avoid tolls on a toll route: the route changes. |  |
-| RTE-04 | Defaults vs per-route options | P1 | Partial | Settings hold defaults. Planner changes apply to the current route only. | Change profile and avoid options in the planner, open Settings: defaults are unchanged. | Planner rewrites global defaults; Settings caption claims otherwise. |
+| RTE-04 | Route options | P1 | Built | Avoid options and the travel mode are app-wide, as on iOS: the planner and Settings > Routing edit the same values and always agree. | Turn on Avoid toll roads in the planner, open Settings > Routing: it's on there too, and vice versa. | Decided Dec 2026 to follow iOS (global options) instead of per-route overrides. |
 | RTE-05 | Save route as track | P1 | Built | Save as Track creates a track in a chosen list. | Save a route: a track with the same geometry appears in the library. |  |
 | RTE-06 | Route elevation profile | P1 | Missing | Elevation chart and total ascent/descent for walk and bike routes in the planner. | Plan a hiking route: the planner shows an elevation chart. | Only saved tracks show elevation. |
 | RTE-07 | Turn-by-turn navigation | P3 | Dropped | Not offered on desktop. |  | Decision D-02. |

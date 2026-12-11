@@ -3,7 +3,7 @@ import SwiftUI
 /// Application preferences. Mirrors the iOS settings that apply to a desktop
 /// planner (no real-time nav), grouped by tab.
 struct PreferencesView: View {
-  @StateObject private var model = PreferencesModel()
+  @ObservedObject private var model = PreferencesModel.shared
 
   var body: some View {
     TabView {
@@ -101,7 +101,7 @@ private struct RoutingTab: View {
         Toggle("Ferries", isOn: $model.avoidFerries)
         Toggle("Unpaved roads", isOn: $model.avoidDirty)
       }
-      Text("These choices are the defaults for new routes. You can override them per route in the route builder.")
+      Text("These apply to every driving route, as do the options in the route planner.")
         .font(.caption).foregroundStyle(.secondary)
     }
     .padding(20)

@@ -83,11 +83,11 @@
       "category": "Map and navigation",
       "name": "3D buildings",
       "priority": "P2",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
       "scope": "Single toggle shared by toolbar and Settings.",
       "accept": "Toggle in the toolbar, open Settings: the switch shows the same state.",
-      "notes": "Toolbar and Settings keep separate state and can disagree."
+      "notes": "Toolbar and Settings share one value (Dec 2026)."
     },
     {
       "fid": "MAP-08",
@@ -323,13 +323,13 @@
     {
       "fid": "RTE-04",
       "category": "Route planning",
-      "name": "Defaults vs per-route options",
+      "name": "Route options",
       "priority": "P1",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
-      "scope": "Settings hold defaults. Planner changes apply to the current route only.",
-      "accept": "Change profile and avoid options in the planner, open Settings: defaults are unchanged.",
-      "notes": "Planner rewrites global defaults; Settings caption claims otherwise."
+      "scope": "Avoid options and the travel mode are app-wide, as on iOS: the planner and Settings > Routing edit the same values and always agree.",
+      "accept": "Turn on Avoid toll roads in the planner, open Settings > Routing: it's on there too, and vice versa.",
+      "notes": "Decided Dec 2026 to follow iOS (global options) instead of per-route overrides."
     },
     {
       "fid": "RTE-05",

@@ -13,6 +13,9 @@ final class LayersModel: NSObject, ObservableObject, MapOverlayManagerObserver {
   override init() {
     super.init()
     MapOverlayManager.add(self)
+    NotificationCenter.default.addObserver(forName: .omPreferencesChanged, object: nil, queue: .main) { [weak self] _ in
+      self?.refresh()
+    }
     refresh()
   }
 

@@ -15,6 +15,9 @@ final class RoutingModel: NSObject, ObservableObject, OMRoutingDelegate {
     super.init()
     OMRoutingHelper.shared().delegate = self
     routerType = OMRoutingHelper.routerType()
+    NotificationCenter.default.addObserver(forName: .omPreferencesChanged, object: nil, queue: .main) { [weak self] _ in
+      self?.routerType = OMRoutingHelper.routerType()
+    }
     refresh()
   }
 
@@ -24,6 +27,7 @@ final class RoutingModel: NSObject, ObservableObject, OMRoutingDelegate {
   func setRouterType(_ type: OMRouterType) {
     OMRoutingHelper.setRouterType(type)
     routerType = type
+    PreferencesModel.shared.reload()
     if canBuild { build() }
   }
 

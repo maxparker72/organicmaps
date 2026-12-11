@@ -1,7 +1,18 @@
 import Foundation
 
-/// Two-way binding to OMPreferences for the Settings window.
-final class PreferencesModel: ObservableObject {
+extension Notification.Name {
+  /// Posted after a setting that other views mirror (map style, 3D, default router) changes.
+  static let omPreferencesChanged = Notification.Name("omPreferencesChanged")
+}
+
+/// Two-way binding to OMPreferences, shared by the Settings window and the toolbar so they
+/// never disagree. Re-reads the engine when map overlays change (the Outdoor layer switches style).
+final class PreferencesModel: NSObject, ObservableObject, MapOverlayManagerObserver {
+  static let shared = PreferencesModel()
+
+  /// True while values are re-read from the engine, so didSet doesn't write them back.
+  private var reloading = false
+
   struct MapLanguage: Identifiable, Hashable {
     let code: String
     let name: String
@@ -16,50 +27,49 @@ final class PreferencesModel: ObservableObject {
   }()
 
   @Published var units: OMUnits {
-    didSet { if oldValue != units { OMPreferences.setUnits(units) } }
+    didSet { if !reloading, oldValue != units { OMPreferences.setUnits(units) } }
   }
   @Published var mapLanguage: String {
-    didSet { if oldValue != mapLanguage { OMPreferences.setMapLanguageCode(mapLanguage) } }
+    didSet { if !reloading, oldValue != mapLanguage { OMPreferences.setMapLanguageCode(mapLanguage) } }
   }
   @Published var transliteration: Bool {
-    didSet { if oldValue != transliteration { OMPreferences.setTransliteration(transliteration) } }
+    didSet { if !reloading, oldValue != transliteration { OMPreferences.setTransliteration(transliteration) } }
   }
   @Published var largeFonts: Bool {
-    didSet { if oldValue != largeFonts { OMPreferences.setLargeFonts(largeFonts) } }
+    didSet { if !reloading, oldValue != largeFonts { OMPreferences.setLargeFonts(largeFonts) } }
   }
 
   @Published var mapStyle: OMMapStyleKind {
-    didSet { if oldValue != mapStyle { OMPreferences.setMapStyle(mapStyle) } }
+    didSet { if !reloading, oldValue != mapStyle { OMPreferences.setMapStyle(mapStyle); changed() } }
   }
   @Published var buildings3D: Bool {
-    didSet { if oldValue != buildings3D { OMPreferences.setBuildings3D(buildings3D) } }
+    didSet { if !reloading, oldValue != buildings3D { OMPreferences.setBuildings3D(buildings3D); changed() } }
   }
   @Published var bookmarkPlacement: OMBookmarkTextPlacement {
-    didSet { if oldValue != bookmarkPlacement { OMPreferences.setBookmarkTextPlacement(bookmarkPlacement) } }
+    didSet { if !reloading, oldValue != bookmarkPlacement { OMPreferences.setBookmarkTextPlacement(bookmarkPlacement) } }
   }
 
   @Published var showDownloadedRegions: Bool {
-    didSet { if oldValue != showDownloadedRegions { OMPreferences.setShowDownloadedRegions(showDownloadedRegions) } }
+    didSet { if !reloading, oldValue != showDownloadedRegions { OMPreferences.setShowDownloadedRegions(showDownloadedRegions) } }
   }
 
   @Published var defaultRouter: Int {
-    didSet { if oldValue != defaultRouter { OMPreferences.setDefaultRouterType(defaultRouter) } }
+    didSet { if !reloading, oldValue != defaultRouter { OMPreferences.setDefaultRouterType(defaultRouter); changed() } }
   }
   @Published var avoidTolls: Bool {
-    didSet { if oldValue != avoidTolls { OMPreferences.setAvoidTolls(avoidTolls) } }
+    didSet { if !reloading, oldValue != avoidTolls { OMPreferences.setAvoidTolls(avoidTolls) } }
   }
   @Published var avoidMotorways: Bool {
-    didSet { if oldValue != avoidMotorways { OMPreferences.setAvoidMotorways(avoidMotorways) } }
+    didSet { if !reloading, oldValue != avoidMotorways { OMPreferences.setAvoidMotorways(avoidMotorways) } }
   }
   @Published var avoidFerries: Bool {
-    didSet { if oldValue != avoidFerries { OMPreferences.setAvoidFerries(avoidFerries) } }
+    didSet { if !reloading, oldValue != avoidFerries { OMPreferences.setAvoidFerries(avoidFerries) } }
   }
   @Published var avoidDirty: Bool {
-    didSet { if oldValue != avoidDirty { OMPreferences.setAvoidDirty(avoidDirty) } }
+    didSet { if !reloading, oldValue != avoidDirty { OMPreferences.setAvoidDirty(avoidDirty) } }
   }
 
-
-  init() {
+  private override init() {
     units = OMPreferences.units()
     let storedLang = OMPreferences.mapLanguageCode()
     let knownCodes = Set(availableMapLanguages.map { $0.code })
@@ -80,5 +90,29 @@ final class PreferencesModel: ObservableObject {
     avoidMotorways = OMPreferences.avoidMotorways()
     avoidFerries = OMPreferences.avoidFerries()
     avoidDirty = OMPreferences.avoidDirty()
+    super.init()
+    MapOverlayManager.add(self)
   }
+
+  /// Re-reads the values other parts of the app can change: the map style (Outdoor layer),
+  /// 3D buildings (toolbar), the router (route planner) and its avoid options.
+  func reload() {
+    reloading = true
+    defer { reloading = false }
+    mapStyle = OMPreferences.mapStyle()
+    buildings3D = OMPreferences.buildings3D()
+    defaultRouter = OMPreferences.defaultRouterType()
+    avoidTolls = OMPreferences.avoidTolls()
+    avoidMotorways = OMPreferences.avoidMotorways()
+    avoidFerries = OMPreferences.avoidFerries()
+    avoidDirty = OMPreferences.avoidDirty()
+  }
+
+  private func changed() {
+    NotificationCenter.default.post(name: .omPreferencesChanged, object: nil)
+  }
+
+  // MARK: - MapOverlayManagerObserver
+
+  func onMapOverlayUpdated() { reload() }
 }
