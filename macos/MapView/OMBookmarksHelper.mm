@@ -358,7 +358,8 @@ kml::ColorData SnapColor(kml::ColorData const & in, bool & changed)
   if (snapped == kml::PredefinedColor::None || snapped == kml::PredefinedColor::Count)
     snapped = kml::PredefinedColor::Red;
   uint32_t const snappedRgba = kml::ColorFromPredefinedColor(snapped).GetRGBA();
-  changed = true;
+  if (in.m_predefinedColor != snapped || in.m_rgba != snappedRgba)
+    changed = true;
   return {.m_predefinedColor = snapped, .m_rgba = snappedRgba};
 }
 

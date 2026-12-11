@@ -49,9 +49,7 @@ struct MapoApp: App {
           BookmarkFiles.runImportPanel()
         }
         .keyboardShortcut("i", modifiers: [.command, .shift])
-        Button("Normalize Bookmarks & Tracks") {
-          OMBookmarksHelper.normalizeAllItems()
-        }
+        Button("Normalize Bookmarks & Tracks…") { Self.confirmNormalize() }
         Button("Back Up Bookmarks…") {
           BookmarkFiles.runBackupPanel()
         }
@@ -125,6 +123,24 @@ struct MapoApp: App {
   }
 }
 
+
+extension MapoApp {
+  /// Normalize rewrites styling across the whole library and can't be undone (D-09), so it asks first
+  /// and says what it did.
+  static func confirmNormalize() {
+    let alert = NSAlert()
+    alert.messageText = "Normalize all bookmarks and tracks?"
+    alert.informativeText = "Every track gets the standard line width, and custom colors change to the nearest of the 16 palette colors, in every list. This can't be undone; back up your bookmarks first if you may want the old styling."
+    alert.addButton(withTitle: "Normalize")
+    alert.addButton(withTitle: "Cancel")
+    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let changed = OMBookmarksHelper.normalizeAllItems()
+    NotificationCenter.default.post(name: .omBookmarkItemsChanged, object: nil)
+    let done = NSAlert()
+    done.messageText = changed == 0 ? "Everything was already normalized." : "Normalized \(changed) item\(changed == 1 ? "" : "s")."
+    done.runModal()
+  }
+}
 /// Renders the saved-filter list inside the Filter menu. Pulled out so it can
 /// observe `SavedFiltersStore.shared` and refresh as filters are added or
 /// renamed without rebuilding the menu structure manually.
