@@ -15,7 +15,7 @@ Tasks, commits and tests refer to these IDs, for example `[macos] LIB-06: Keep i
 - **P0** needed for the first tester build, **P1** for beta, **P2** nice to have, **P3** later or never.
 - `R-B`, `R-S` and `R-E` references point to findings in REVIEW-2026-10.md.
 
-Status on 2026-12-10: 26 built, 28 partial, 10 missing, 0 planned, 3 dropped.
+Status on 2026-12-11: 27 built, 27 partial, 8 missing, 0 planned, 5 dropped.
 
 ## Map and navigation (MAP)
 
@@ -113,15 +113,15 @@ Status on 2026-12-10: 26 built, 28 partial, 10 missing, 0 planned, 3 dropped.
 | SET-01 | Settings window | P0 | Built | Cmd-, opens tabbed Settings. | Open Settings with Cmd-,. |  |
 | SET-02 | Units, language, transliteration, large labels | P1 | Built | General tab. | Change each and see the map update. |  |
 | SET-03 | Bookmark label placement | P2 | Built | None, right or below. | Switch to None: bookmark labels disappear. |  |
-| SET-04 | Data folder | P1 | Partial | One data folder for every build; move it with Change Location; copy or start fresh. | Move the data folder to an external drive and relaunch: library intact. | Debug and Release builds use different folders. |
-| SET-05 | File logging | P2 | Missing | Advanced toggle writes engine logs to a file you can attach to bug reports, with Reveal in Finder. | Enable logging, reproduce an action, reveal the log file. | Toggle is saved but nothing reads it. |
+| SET-04 | Data folder | P1 | Built | Settings > Storage shows the fixed data folder and reveals it in Finder. | Settings > Storage > Reveal in Finder opens ~/Library/Application Support/com.maxparker72.mapo. | The folder is fixed (D-14); moving it was removed. |
+| SET-05 | File logging | P2 | Dropped | Advanced toggle writes engine logs to a file you can attach to bug reports, with Reveal in Finder. | Enable logging, reproduce an action, reveal the log file. | Engine logs go to the macOS unified log (subsystem com.maxparker72.mapo), which the macos-triage skill reads; the unused toggle was removed. |
 | SET-06 | Dropped mobile features | P3 | Dropped | OSM editing, donate, auto-download, power saving and compass calibration aren't offered. |  | Decision D-02. |
 
 ## Platform and distribution (PLAT)
 
 | ID | Feature | Pri | Built | Behaviour | Acceptance check | Known gaps |
 |---|---|---|---|---|---|---|
-| PLAT-01 | GPS track recording | P3 | Missing | Decide: build it, or remove it from the README. |  | No code exists. The README no longer claims it. |
+| PLAT-01 | GPS track recording | P3 | Dropped | Decide: build it, or remove it from the README. |  | Dropped (D-14, D-02): record on a phone and import the track. |
 | PLAT-02 | Universal binary | P1 | Missing | Release runs natively on Apple Silicon and Intel. | lipo -info on the release binary lists arm64 and x86_64. | Release builds arm64 only. |
 | PLAT-03 | Signed and notarized | P3 | Missing | Developer ID signature, hardened runtime, notarized and stapled. | spctl -a -vv mapo.app reports 'accepted, Notarized Developer ID'. | Deferred (Nov 2026): personal use only, so builds are ad-hoc signed and installed locally (T-008). Needed only to share the app. |
 | PLAT-04 | App identity | P0 | Built | Own bundle ID and name, version from one place, correct strings throughout. | About window and Info.plist show the same version; no 'Organic Maps' product strings remain. | Renamed to mapo, bundle ID com.maxparker72.mapo, version only in project.yml MARKETING_VERSION, data in Application Support/com.maxparker72.mapo (Nov 2026). Acceptance check not run yet. |

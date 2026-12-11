@@ -8,7 +8,6 @@ kept in sync with upstream; everything Mac-specific lives in `macos/`.
 - Build and install: run the `macos-release` skill in Claude Code, or see `.claude/skills/macos-release/SKILL.md`.
   The app is installed to `/Applications/mapo.app`, ad-hoc signed for this Mac.
 - Your data (bookmarks, downloaded maps, settings): `~/Library/Application Support/com.maxparker72.mapo/`.
-  Move it with **Settings → Storage → Change Location…**.
 - Report a problem: run the `macos-triage` skill. It reads crash reports and the app log and files the
   issue in the project tracker.
 

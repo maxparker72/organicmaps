@@ -233,16 +233,4 @@ bool GetRoadAvoid(routing::RoutingOptions::Road road)
 + (BOOL)avoidDirty { return GetRoadAvoid(routing::RoutingOptions::Dirty); }
 + (void)setAvoidDirty:(BOOL)on { SetRoadAvoid(routing::RoutingOptions::Dirty, on); }
 
-#pragma mark - Logging
-
-+ (BOOL)fileLogging
-{
-  return [NSUserDefaults.standardUserDefaults boolForKey:@"FileLoggingEnabledKey"];
-}
-
-+ (void)setFileLogging:(BOOL)on
-{
-  [NSUserDefaults.standardUserDefaults setBool:on forKey:@"FileLoggingEnabledKey"];
-}
-
 @end

@@ -75,7 +75,7 @@ pgrep -lf '/Applications/mapo.app'          # still running
 /usr/bin/log show --last 1m --style compact --predicate 'subsystem == "com.maxparker72.mapo"' \
   | grep -E 'Renderer| E\(| C\('            # a Metal renderer line, no E( or C( lines
 ls ~/Library/Logs/DiagnosticReports | grep -i mapo   # no new crash report
-ls ~/Library/Application\ Support/com.maxparker72.mapo  # bookmarks/, settings.ini (or the user's override)
+ls ~/Library/Application\ Support/com.maxparker72.mapo  # bookmarks/, settings.ini
 lsof -p "$(pgrep -f /Applications/mapo.app/Contents/MacOS)" | grep -E 'World.mwm|drules'
 # every path must be inside /Applications/mapo.app/Contents/Resources: the bundle is self-contained
 ```

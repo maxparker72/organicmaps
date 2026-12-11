@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "categories": {
     "MAP": "Map and navigation",
     "DL": "Offline maps",
@@ -644,22 +644,22 @@
       "category": "Settings",
       "name": "Data folder",
       "priority": "P1",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
-      "scope": "One data folder for every build; move it with Change Location; copy or start fresh.",
-      "accept": "Move the data folder to an external drive and relaunch: library intact.",
-      "notes": "Debug and Release builds use different folders."
+      "scope": "Settings > Storage shows the fixed data folder and reveals it in Finder.",
+      "accept": "Settings > Storage > Reveal in Finder opens ~/Library/Application Support/com.maxparker72.mapo.",
+      "notes": "The folder is fixed (D-14); moving it was removed."
     },
     {
       "fid": "SET-05",
       "category": "Settings",
       "name": "File logging",
       "priority": "P2",
-      "status": "missing",
+      "status": "dropped",
       "test": "untested",
       "scope": "Advanced toggle writes engine logs to a file you can attach to bug reports, with Reveal in Finder.",
       "accept": "Enable logging, reproduce an action, reveal the log file.",
-      "notes": "Toggle is saved but nothing reads it."
+      "notes": "Engine logs go to the macOS unified log (subsystem com.maxparker72.mapo), which the macos-triage skill reads; the unused toggle was removed."
     },
     {
       "fid": "SET-06",
@@ -677,11 +677,11 @@
       "category": "Platform and distribution",
       "name": "GPS track recording",
       "priority": "P3",
-      "status": "missing",
+      "status": "dropped",
       "test": "untested",
       "scope": "Decide: build it, or remove it from the README.",
       "accept": "",
-      "notes": "No code exists. The README no longer claims it."
+      "notes": "Dropped (D-14, D-02): record on a phone and import the track."
     },
     {
       "fid": "PLAT-02",

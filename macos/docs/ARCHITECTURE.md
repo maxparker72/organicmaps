@@ -51,7 +51,7 @@ Rendering              libs/drape       Metal backend → MetalContextFactory (i
 | Projects | KML lists marked with a kind property; members tagged `project:<uuid>` | Hide the `project:` prefix in the UI |
 | Track visibility | KML `mwm:visibility` | Via the fork's `track.hpp` patch |
 | Bookmark visibility | Runtime only | Known gap (R-B10) |
-| Saved filters, active filter, navigator view mode, data folder override | UserDefaults | |
+| Saved filters, active filter, navigator view mode | UserDefaults | |
 | Downloaded maps | Data folder, `<version>/` subfolder | |
 | Engine resources (styles, fonts, World.mwm) | App bundle Resources in Release; the repo's `data/` in Debug | |
 

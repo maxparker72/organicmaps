@@ -68,10 +68,6 @@ typedef NS_ENUM(NSInteger, OMBookmarkTextPlacement) {
 + (BOOL)avoidDirty;
 + (void)setAvoidDirty:(BOOL)on;
 
-// Advanced
-+ (BOOL)fileLogging;
-+ (void)setFileLogging:(BOOL)on;
-
 @end
 
 NS_ASSUME_NONNULL_END

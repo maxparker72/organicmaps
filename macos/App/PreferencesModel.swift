@@ -58,9 +58,6 @@ final class PreferencesModel: ObservableObject {
     didSet { if oldValue != avoidDirty { OMPreferences.setAvoidDirty(avoidDirty) } }
   }
 
-  @Published var fileLogging: Bool {
-    didSet { if oldValue != fileLogging { OMPreferences.setFileLogging(fileLogging) } }
-  }
 
   init() {
     units = OMPreferences.units()
@@ -83,6 +80,5 @@ final class PreferencesModel: ObservableObject {
     avoidMotorways = OMPreferences.avoidMotorways()
     avoidFerries = OMPreferences.avoidFerries()
     avoidDirty = OMPreferences.avoidDirty()
-    fileLogging = OMPreferences.fileLogging()
   }
 }

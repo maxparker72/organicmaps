@@ -40,7 +40,6 @@ mkdir -p "$D" && cp -cR "$HOME/Library/Application Support/com.maxparker72.mapo/
 ```
 
 (`cp -c` makes an APFS clone: instant, no extra space.) Maps can be re-downloaded and aren't backed up.
-If the user moved the data folder in Settings, back up that folder instead (`defaults read com.maxparker72.mapo OMDataDirectoryOverride`).
 
 ## 3. Merge on a throwaway branch
 

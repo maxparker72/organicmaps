@@ -93,3 +93,9 @@ Work goes in three stages. **Core:** the map, navigation and keyboard shortcuts,
 
 **Why:** A small, reliable core is worth more than a broad one with glitches, and projects and filters change item visibility in ways that interfere with testing the core (R-S3, R-S10, T-020).
 
+## D-14 · The data folder is fixed
+*Accepted · Dec 2026*
+
+User data lives in `~/Library/Application Support/com.maxparker72.mapo/`; there is no setting to move it. Settings > Storage shows the folder and reveals it in Finder. GPS track recording is also out of scope (PLAT-01, D-02): record on a phone and import the track.
+
+**Why:** Moving the folder while the engine writes to it stranded recent edits, and a missing folder (an unplugged drive) silently started a second, empty library (T-109). iOS has no such setting either.
