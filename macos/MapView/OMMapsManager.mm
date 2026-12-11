@@ -3,6 +3,8 @@
 #include <CoreApi/Framework.h>
 
 #include "storage/storage.hpp"
+
+#include <set>
 #include "storage/storage_defines.hpp"
 
 #include <functional>
@@ -49,11 +51,25 @@ OMCountryNode * MakeNode(storage::Storage const & storage, storage::CountryId co
 @end
 
 @implementation OMMapsManager
+{
+  int m_slotId;
+  BOOL m_subscribed;
+}
+
+- (void)dealloc
+{
+  // Each Download Maps window makes a manager; without this every opening left a subscription behind.
+  if (m_subscribed)
+    GetFramework().GetStorage().Unsubscribe(m_slotId);
+}
 
 - (void)start
 {
+  if (m_subscribed)
+    return;
+  m_subscribed = YES;
   __weak OMMapsManager * weakSelf = self;
-  GetFramework().GetStorage().Subscribe([weakSelf](storage::CountryId const &)
+  m_slotId = GetFramework().GetStorage().Subscribe([weakSelf](storage::CountryId const &)
   {
     dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf.delegate mapsManagerDidChange]; });
   }, [weakSelf](storage::CountryId const &, storage::Progress const &)
@@ -121,29 +137,16 @@ OMCountryNode * MakeNode(storage::Storage const & storage, storage::CountryId co
   auto const & storage = GetFramework().GetStorage();
   NSMutableArray<OMCountryNode *> * result = [NSMutableArray array];
 
-  std::function<void(storage::CountryId const &)> walk = [&](storage::CountryId const & cid)
+  // The maps on disk, instead of walking the whole country tree and asking every leaf.
+  std::vector<storage::LocalFilePtr> localMaps;
+  storage.GetLocalMaps(localMaps);
+  std::set<storage::CountryId> seen;
+  for (auto const & file : localMaps)
   {
-    storage::CountriesVec children;
-    storage.GetChildren(cid, children);
-    if (children.empty())
-    {
-      storage::NodeAttrs attrs;
-      storage.GetNodeAttrs(cid, attrs);
-      if (attrs.m_status == storage::NodeStatus::OnDisk ||
-          attrs.m_status == storage::NodeStatus::OnDiskOutOfDate)
-      {
-        [result addObject:MakeNode(storage, cid)];
-      }
-      return;
-    }
-    for (auto const & child : children)
-      walk(child);
-  };
-
-  storage::CountriesVec roots;
-  storage.GetChildren(storage.GetRootId(), roots);
-  for (auto const & cid : roots)
-    walk(cid);
+    storage::CountryId const & cid = file->GetCountryName();
+    if (storage.IsLeaf(cid) && seen.insert(cid).second)
+      [result addObject:MakeNode(storage, cid)];
+  }
 
   [result sortUsingComparator:^NSComparisonResult(OMCountryNode * a, OMCountryNode * b) {
     return [a.name localizedCaseInsensitiveCompare:b.name];

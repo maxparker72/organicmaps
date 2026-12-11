@@ -66,10 +66,19 @@ final class MapsManagerModel: NSObject, ObservableObject, OMMapsManagerDelegate 
 
   // MARK: - OMMapsManagerDelegate
 
+  /// Progress arrives many times a second; refresh at most every quarter second.
+  private var refreshScheduled = false
+
   func mapsManagerDidChange() {
-    refresh(nodes: roots)
-    refresh(nodes: searchResults)
-    refreshDownloaded()
+    guard !refreshScheduled else { return }
+    refreshScheduled = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+      guard let self else { return }
+      self.refreshScheduled = false
+      self.refresh(nodes: self.roots)
+      self.refresh(nodes: self.searchResults)
+      self.refreshDownloaded()
+    }
   }
 
   /// Refresh status/progress of already-loaded nodes in place (no full rebuild),
