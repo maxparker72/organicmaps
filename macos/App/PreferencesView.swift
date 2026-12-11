@@ -53,13 +53,11 @@ private struct MapTab: View {
 
   var body: some View {
     Form {
-      Picker("Style", selection: $model.mapStyle) {
-        Text("Default Light").tag(OMMapStyleKind.defaultLight)
-        Text("Default Dark").tag(OMMapStyleKind.defaultDark)
-        Text("Vehicle Light").tag(OMMapStyleKind.vehicleLight)
-        Text("Vehicle Dark").tag(OMMapStyleKind.vehicleDark)
-        Text("Outdoors Light").tag(OMMapStyleKind.outdoorsLight)
-        Text("Outdoors Dark").tag(OMMapStyleKind.outdoorsDark)
+      Picker("Style", selection: $model.styleFamily) {
+        ForEach(PreferencesModel.StyleFamily.allCases) { Text($0.title).tag($0) }
+      }
+      Picker("Appearance", selection: $model.appearance) {
+        ForEach(PreferencesModel.MapAppearance.allCases) { Text($0.title).tag($0) }
       }
       Toggle("3D buildings", isOn: $model.buildings3D)
       Picker("Bookmark labels", selection: $model.bookmarkPlacement) {

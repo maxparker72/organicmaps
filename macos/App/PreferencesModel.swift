@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 extension Notification.Name {
@@ -12,6 +13,62 @@ final class PreferencesModel: NSObject, ObservableObject, MapOverlayManagerObser
 
   /// True while values are re-read from the engine, so didSet doesn't write them back.
   private var reloading = false
+
+  /// Light or dark map. System follows macOS, live, like iOS's Auto theme.
+  enum MapAppearance: Int, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: Int { rawValue }
+    var title: String { ["System", "Light", "Dark"][rawValue] }
+  }
+  /// Map style family; light or dark comes from the appearance.
+  enum StyleFamily: Int, CaseIterable, Identifiable {
+    case `default`, vehicle, outdoors
+    var id: Int { rawValue }
+    var title: String { ["Default", "Vehicle", "Outdoors"][rawValue] }
+  }
+
+  private static let appearanceKey = "OMMapAppearance"
+  @Published var appearance: MapAppearance = MapAppearance(
+    rawValue: UserDefaults.standard.integer(forKey: PreferencesModel.appearanceKey)) ?? .system {
+    didSet {
+      UserDefaults.standard.set(appearance.rawValue, forKey: Self.appearanceKey)
+      applyAppearance()
+    }
+  }
+  private var appearanceObservation: NSKeyValueObservation?
+
+  var styleFamily: StyleFamily {
+    get {
+      switch mapStyle {
+      case .vehicleLight, .vehicleDark: return .vehicle
+      case .outdoorsLight, .outdoorsDark: return .outdoors
+      default: return .default
+      }
+    }
+    set { mapStyle = Self.style(newValue, dark: isDark) }
+  }
+
+  private var isDark: Bool {
+    switch appearance {
+    case .light: return false
+    case .dark: return true
+    case .system: return NSApp?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+  }
+
+  private static func style(_ family: StyleFamily, dark: Bool) -> OMMapStyleKind {
+    switch family {
+    case .default: return dark ? .defaultDark : .defaultLight
+    case .vehicle: return dark ? .vehicleDark : .vehicleLight
+    case .outdoors: return dark ? .outdoorsDark : .outdoorsLight
+    }
+  }
+
+  /// Puts the map in the light or dark variant of its current style.
+  func applyAppearance() {
+    let target = Self.style(styleFamily, dark: isDark)
+    if target != mapStyle { mapStyle = target }
+  }
 
   struct MapLanguage: Identifiable, Hashable {
     let code: String
@@ -92,6 +149,10 @@ final class PreferencesModel: NSObject, ObservableObject, MapOverlayManagerObser
     avoidDirty = OMPreferences.avoidDirty()
     super.init()
     MapOverlayManager.add(self)
+    appearanceObservation = NSApp?.observe(\.effectiveAppearance) { [weak self] _, _ in
+      DispatchQueue.main.async { self?.applyAppearance() }
+    }
+    applyAppearance()
   }
 
   /// Re-reads the values other parts of the app can change: the map style (Outdoor layer),

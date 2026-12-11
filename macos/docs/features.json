@@ -94,11 +94,11 @@
       "category": "Map and navigation",
       "name": "Map style and appearance",
       "priority": "P1",
-      "status": "partial",
+      "status": "done",
       "test": "untested",
       "scope": "Map style (default/outdoors/vehicle) plus Light/Dark/System appearance; System follows macOS appearance changes live.",
       "accept": "Set System, flip macOS to Dark: map switches to dark style without restart.",
-      "notes": "No System option; map ignores macOS appearance; Outdoor layer and style picker can conflict."
+      "notes": "Settings > Map: Style (Default, Vehicle, Outdoors) and Appearance (System, Light, Dark); System follows macOS live (Dec 2026). Acceptance check not run yet."
     },
     {
       "fid": "MAP-09",

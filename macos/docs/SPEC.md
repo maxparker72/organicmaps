@@ -15,7 +15,7 @@ Tasks, commits and tests refer to these IDs, for example `[macos] LIB-06: Keep i
 - **P0** needed for the first tester build, **P1** for beta, **P2** nice to have, **P3** later or never.
 - `R-B`, `R-S` and `R-E` references point to findings in REVIEW-2026-10.md.
 
-Status on 2026-12-11: 33 built, 21 partial, 8 missing, 0 planned, 5 dropped.
+Status on 2026-12-11: 34 built, 20 partial, 8 missing, 0 planned, 5 dropped.
 
 ## Map and navigation (MAP)
 
@@ -28,7 +28,7 @@ Status on 2026-12-11: 33 built, 21 partial, 8 missing, 0 planned, 5 dropped.
 | MAP-05 | Scale ruler | P0 | Built | Engine ruler widget, respects measurement units. | Switch units in Settings: ruler changes between km and mi. |  |
 | MAP-06 | Map layers | P0 | Built | Toolbar menu toggles subway, isolines, outdoor, hiking, cycling. Each has a View-menu shortcut. | Toggle each layer from the menu and by shortcut; state matches in both places. | View > Map Layers with Option-Cmd-1 to 5 (Dec 2026). |
 | MAP-07 | 3D buildings | P2 | Built | Single toggle shared by toolbar and Settings. | Toggle in the toolbar, open Settings: the switch shows the same state. | Toolbar and Settings share one value (Dec 2026). |
-| MAP-08 | Map style and appearance | P1 | Partial | Map style (default/outdoors/vehicle) plus Light/Dark/System appearance; System follows macOS appearance changes live. | Set System, flip macOS to Dark: map switches to dark style without restart. | No System option; map ignores macOS appearance; Outdoor layer and style picker can conflict. |
+| MAP-08 | Map style and appearance | P1 | Built | Map style (default/outdoors/vehicle) plus Light/Dark/System appearance; System follows macOS appearance changes live. | Set System, flip macOS to Dark: map switches to dark style without restart. | Settings > Map: Style (Default, Vehicle, Outdoors) and Appearance (System, Light, Dark); System follows macOS live (Dec 2026). Acceptance check not run yet. |
 | MAP-09 | My location | P1 | Partial | CoreLocation position marker, follow mode, Cmd-L. Denied permission shows an explanation. | Deny location, press Cmd-L: a message explains how to enable it. | A denied permission leaves the engine stuck in pending-position mode with no message (R-B14). |
 | MAP-10 | Point on map (what's here) | P1 | Built | Right-click anywhere opens a menu: What's here, Add bookmark, Route from/to/via, Copy coordinates. | Right-click an empty spot and add it as a route stop. | Right-click or Control-click selects what's here (like a long press) and offers Add Bookmark, Route From/To, Add Stop, Copy Coordinates (Dec 2026). Acceptance check not run yet. |
 | MAP-11 | Perspective / 3D tilt | P3 | Dropped | Not offered on desktop. |  | Decision D-03. |
