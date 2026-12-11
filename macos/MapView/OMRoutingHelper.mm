@@ -1,5 +1,6 @@
 #import "OMRoutingHelper.h"
 
+#import <CoreApi/DurationFormatter.h>
 #include <CoreApi/Framework.h>
 
 #include "map/place_page_info.hpp"
@@ -80,6 +81,63 @@ void AddCurrentPlaceAsPoint(OMRoutePointKind kind)
 }
 }  // namespace
 
+namespace
+{
+NSString * L(char const * key) { return NSLocalizedString(@(key), @""); }
+
+// The same messages iOS shows for each failure (MWMAlert / MWMDefaultAlert).
+NSString * RoutingErrorMessage(routing::RouterResultCode code, storage::CountriesSet const & absentCountries)
+{
+  using routing::RouterResultCode;
+  switch (code)
+  {
+  case RouterResultCode::NoCurrentPosition:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_error_location_not_found"),
+                                      L("dialog_routing_location_turn_wifi")];
+  case RouterResultCode::StartPointNotFound:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_start_not_determined"),
+                                      L("dialog_routing_select_closer_start")];
+  case RouterResultCode::EndPointNotFound:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_end_not_determined"),
+                                      L("dialog_routing_select_closer_end")];
+  case RouterResultCode::IntermediatePointNotFound:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_intermediate_not_determined"),
+                                      L("dialog_routing_change_intermediate")];
+  case RouterResultCode::PointsInDifferentMWM: return L("routing_failed_cross_mwm_building");
+  case RouterResultCode::TransitRouteNotFoundNoNetwork: return L("transit_not_found");
+  case RouterResultCode::TransitRouteNotFoundTooLongPedestrian:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_pedestrian_route_is_long_header"),
+                                      L("dialog_pedestrian_route_is_long_message")];
+  case RouterResultCode::FileTooOld:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_download_files"),
+                                      L("dialog_routing_download_and_update_all")];
+  case RouterResultCode::NeedMoreMaps:
+  {
+    // Name the maps to download (Download Maps finds them by name).
+    auto & storage = GetFramework().GetStorage();
+    NSMutableArray<NSString *> * names = [NSMutableArray array];
+    for (auto const & countryId : absentCountries)
+    {
+      storage::NodeAttrs attrs;
+      storage.GetNodeAttrs(countryId, attrs);
+      [names addObject:@(attrs.m_nodeLocalName.c_str())];
+    }
+    [names sortUsingSelector:@selector(localizedStandardCompare:)];
+    return names.count ? [NSString stringWithFormat:@"%@: %@", L("dialog_routing_download_files"),
+                                                    [names componentsJoinedByString:@", "]]
+                       : L("dialog_routing_download_files");
+  }
+  case RouterResultCode::InternalError:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_system_error"), L("dialog_routing_try_again")];
+  case RouterResultCode::RouteNotFound:
+  case RouterResultCode::RouteNotFoundRedressRouteError:
+  default:
+    return [NSString stringWithFormat:@"%@. %@", L("dialog_routing_unable_locate_route"),
+                                      L("dialog_routing_change_start_or_end")];
+  }
+}
+}  // namespace
+
 @implementation OMRoutePoint
 @end
 
@@ -100,11 +158,13 @@ void AddCurrentPlaceAsPoint(OMRoutePointKind kind)
   {
     __weak OMRoutingHelper * weakSelf = self;
     GetFramework().GetRoutingManager().SetRouteBuildingListener(
-        [weakSelf](routing::RouterResultCode code, storage::CountriesSet const &)
+        [weakSelf](routing::RouterResultCode code, storage::CountriesSet const & absentCountries)
     {
-      BOOL const success = code == routing::RouterResultCode::NoError;
-      NSString * message = success ? nil : @(routing::DebugPrint(code).c_str());
+      // HasWarnings still built a route, as on iOS. Cancelled ends the build without an error to show.
+      BOOL const success = code == routing::RouterResultCode::NoError || code == routing::RouterResultCode::HasWarnings;
+      BOOL const cancelled = code == routing::RouterResultCode::Cancelled;
       dispatch_async(dispatch_get_main_queue(), ^{
+        NSString * message = success || cancelled ? nil : RoutingErrorMessage(code, absentCountries);
         [weakSelf.delegate routingDidFinishBuilding:success message:message];
       });
     });
@@ -321,11 +381,7 @@ void AddStopForCurrentPlaceAt(size_t targetIndex)
   auto const * route = rm.RoutingSession().GetRoute();
   if (route == nullptr)
     return nil;
-  int const totalSec = static_cast<int>(route->GetTotalTimeSec());
-  int const hours = totalSec / 3600;
-  int const minutes = (totalSec % 3600) / 60;
-  return hours > 0 ? [NSString stringWithFormat:@"%d h %d min", hours, minutes]
-                   : [NSString stringWithFormat:@"%d min", minutes];
+  return [DurationFormatter routingDurationStringFromTimeInterval:route->GetTotalTimeSec()];
 }
 
 #pragma mark - Actions
@@ -349,6 +405,11 @@ void AddStopForCurrentPlaceAt(size_t targetIndex)
 + (void)build
 {
   GetFramework().GetRoutingManager().BuildRoute();
+}
+
++ (void)closeRoute
+{
+  GetFramework().GetRoutingManager().CloseRouting(false /* removeRoutePoints */);
 }
 
 + (void)clear

@@ -72,6 +72,8 @@ typedef NS_ENUM(NSInteger, OMRoutePointKind) {
 + (void)movePointFrom:(NSInteger)fromIndex to:(NSInteger)toIndex;
 + (void)build;
 + (void)clear;
+// Removes the built route but keeps its points.
++ (void)closeRoute;
 + (MWMTrackID)saveAsTrack;
 
 @end
